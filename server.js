@@ -97,7 +97,13 @@ const server = http.createServer((req, res) => {
 
   if (req.method !== 'GET' && req.method !== 'HEAD') return send(res, 405, { error: 'Method Not Allowed' });
 
-  const p = url.pathname === '/' ? '/index.html' : decodeURIComponent(url.pathname);
+  let p;
+  try {
+    p = url.pathname === '/' ? '/index.html' : decodeURIComponent(url.pathname);
+  } catch {
+    // 非法的百分号编码（如 /%E0）会让 decodeURIComponent 抛错，不处理会使整个服务器崩溃
+    return send(res, 400, 'Bad Request', 'text/plain; charset=utf-8');
+  }
   if (!PUBLIC.test(p)) return send(res, 404, 'Not Found', 'text/plain; charset=utf-8');
   const file = path.join(ROOT, p);
   fs.readFile(file, (err, buf) => {
