@@ -1,0 +1,2 @@
+NotoSansSC-Regular--UniGB-UTF8-H 0.700 1
+NotoSansSC-Bold--UniGB-UTF8-H 0.700 1
