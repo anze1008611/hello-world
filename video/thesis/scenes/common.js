@@ -4,7 +4,13 @@
 //                          captions: [[0.5, 5, '第一句字幕'], [5, 10, '第二句']] });
 //   tl.from(...)   // 在返回的 GSAP 时间轴上继续添加动画
 //   finishScene(tl, { render(){...} })   // 可选 render 钩子：每次跳帧后调用（用于 WebGL）
+// 旁白版：?narrated=1 时载入 narration.js，用其中的时长与字幕替换场景自带的设置
+if (new URLSearchParams(location.search).has('narrated')) document.write('<script src="narration.js"><\/script>');
+
 window.makeScene = function ({ no, name, duration, captions = [] }) {
+  const key = location.pathname.split('/').pop().replace('.html', '');
+  const nar = window.NARRATION && window.NARRATION[key];
+  if (nar) { duration = nar.dur; captions = nar.caps; }
   const stage = document.querySelector('.stage');
   if (name) {
     const s = document.createElement('div');

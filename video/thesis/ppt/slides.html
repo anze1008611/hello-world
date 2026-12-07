@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="zh"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>开题汇报 · 面向智慧公园的二三维一体化 WebGIS 系统设计与实现</title>
+<style>
+  :root { --bg:#0c1424; --panel:#152036; --panel2:#1b2a46; --line:rgba(255,255,255,.10); --text:#f2f4f8; --text-2:#a9b3c7;
+    --navy:#4a74c9; --green:#3f9a52; --orange:#d0782e; --purple:#8e4fc0; --gold:#c9a227; --accent:#5fb3e6; --red:#e0533f; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #050a14; overflow: hidden; color: var(--text);
+    font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", "WenQuanYi Zen Hei", system-ui, sans-serif; }
+  #deck { position: absolute; left: 50%; top: 50%; width: 1920px; height: 1080px; transform-origin: center center; background: var(--bg); overflow: hidden; }
+  .slide { position: absolute; inset: 0; opacity: 0; visibility: hidden; transition: opacity .45s, visibility .45s; }
+  .slide.active { opacity: 1; visibility: visible; }
+  .frag { opacity: 0; transform: translateY(18px); transition: opacity .45s, transform .45s; }
+  .frag.on { opacity: 1; transform: none; }
+  .head { position: absolute; left: 110px; top: 64px; display: flex; align-items: baseline; gap: 22px; }
+  .head .no { font-size: 30px; color: var(--accent); font-weight: 700; letter-spacing: 2px; }
+  .head h2 { margin: 0; font-size: 52px; letter-spacing: 4px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; }
+  .muted { color: var(--text-2); }
+  button.chip { background: var(--panel2); color: var(--text); border: 1px solid rgba(255,255,255,.18); border-radius: 8px;
+    padding: 8px 16px; font: inherit; font-size: 20px; cursor: pointer; }
+  button.chip:hover { background: #2a3f66; }
+  button.chip.on { background: var(--gold); border-color: var(--gold); color: #0c1424; }
+  .hint { font-size: 18px; color: var(--text-2); }
+  .src { position: absolute; left: 110px; bottom: 34px; font-size: 16px; color: var(--text-2); }
+
+  /* 封面 */
+  #s-cover .bgimg { position: absolute; inset: 0; background-size: cover; background-position: center; filter: saturate(.85) brightness(.5); }
+  #s-cover .shade { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(12,20,36,.95) 0, rgba(12,20,36,.75) 55%, rgba(12,20,36,.3)); }
+  #s-cover .t { position: absolute; left: 130px; top: 250px; width: 1500px; }
+  #s-cover .kind { font-size: 30px; color: var(--accent); letter-spacing: 6px; }
+  #s-cover h1 { font-size: 78px; line-height: 1.3; margin: 30px 0 18px; letter-spacing: 4px; }
+  #s-cover h1 em { font-style: normal; color: var(--gold); }
+  #s-cover .subt { font-size: 40px; color: #d7deea; }
+  #s-cover .meta { margin-top: 70px; font-size: 26px; color: var(--text-2); line-height: 1.8; }
+  #s-cover .go { position: absolute; left: 130px; bottom: 90px; font-size: 22px; color: var(--text-2); }
+  kbd { display: inline-block; padding: 1px 8px; border: 1px solid rgba(255,255,255,.3); border-radius: 5px; font: inherit; font-size: .9em; background: rgba(255,255,255,.06); }
+
+  /* 三维模型插槽 */
+  .slot3d { position: absolute; overflow: hidden; border-radius: 14px; border: 1px solid var(--line); background: #cfdbe6; }
+  #park3d { position: absolute; inset: 0; }
+  .loading3d { position: absolute; inset: 0; display: grid; place-items: center; color: #334; font-size: 24px; }
+  .v3btns { position: absolute; left: 16px; top: 14px; display: flex; gap: 8px; z-index: 3; }
+  .v3btns button.chip { font-size: 17px; padding: 6px 12px; background: rgba(12,20,36,.85); }
+  .v3btns button.chip.on { background: var(--gold); }
+  .v3info { position: absolute; right: 14px; top: 14px; width: 330px; z-index: 3; background: rgba(12,20,36,.9); border-radius: 10px;
+    border: 1px solid rgba(255,255,255,.15); padding: 14px 16px; font-size: 17px; display: none; }
+  .v3info h4 { margin: 0 0 8px; color: #f0c64a; font-size: 20px; }
+  .v3info td { padding: 3px 0; vertical-align: top; line-height: 1.45; }
+  .v3info td:first-child { color: var(--text-2); width: 80px; }
+  .v3tip { position: absolute; left: 16px; bottom: 12px; z-index: 3; font-size: 15px; color: #fff; background: rgba(12,20,36,.75); padding: 4px 10px; border-radius: 6px; }
+
+  /* 研究区 */
+  #s-area .facts { position: absolute; left: 110px; top: 190px; width: 520px; }
+  .fact { padding: 20px 24px; margin-bottom: 16px; border-left: 6px solid var(--c); }
+  .fact b { display: block; font-size: 26px; margin-bottom: 6px; }
+  .fact span { font-size: 20px; color: var(--text-2); line-height: 1.6; }
+  .fact .big { font-size: 40px; font-weight: 700; color: var(--text); }
+
+  /* 选题背景 */
+  .timeline { position: absolute; left: 110px; right: 110px; top: 370px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 34px; }
+  .timeline .card { padding: 38px 32px; min-height: 440px; border-top: 6px solid var(--c); cursor: pointer; transition: transform .25s, box-shadow .25s; }
+  .timeline .card:hover { transform: translateY(-6px); box-shadow: 0 12px 30px rgba(0,0,0,.35); }
+  .timeline .when { font-size: 24px; color: var(--accent); }
+  .timeline b { display: block; font-size: 38px; margin: 18px 0 16px; }
+  .timeline p { font-size: 24px; color: var(--text-2); line-height: 1.7; margin: 0; }
+  .timeline .more { display: none; margin-top: 16px; font-size: 20px; color: #d7deea; line-height: 1.7; border-top: 1px dashed var(--line); padding-top: 12px; }
+  .timeline .card.open .more { display: block; }
+  .rail { position: absolute; left: 110px; right: 110px; top: 330px; height: 4px; background: linear-gradient(90deg, var(--red), var(--orange), var(--green), var(--accent)); border-radius: 2px; }
+
+  /* 研究现状 */
+  .cols2 { position: absolute; left: 110px; right: 110px; top: 200px; display: grid; grid-template-columns: 1fr 1fr; gap: 50px; }
+  .cols2 h3 { font-size: 32px; margin: 0 0 20px; color: var(--accent); }
+  .trend { padding: 22px 26px; margin-bottom: 18px; }
+  .trend b { font-size: 28px; display: block; margin-bottom: 8px; }
+  .trend span { font-size: 21px; color: var(--text-2); line-height: 1.6; }
+  .gap { display: flex; gap: 20px; padding: 22px 26px; margin-bottom: 18px; border-left: 6px solid var(--orange); }
+  .gap .n { font-size: 44px; font-weight: 700; color: var(--orange); width: 40px; }
+  .gap b { font-size: 28px; display: block; margin-bottom: 8px; }
+  .gap span { font-size: 21px; color: var(--text-2); line-height: 1.6; }
+
+  /* 一体化机制 */
+  #s-mech .goal { position: absolute; left: 110px; right: 110px; top: 160px; font-size: 26px; color: var(--text-2); line-height: 1.6; }
+  #s-mech .goal b { color: var(--text); }
+  .map2d { position: absolute; left: 110px; top: 260px; width: 820px; height: 640px; border-radius: 14px; overflow: hidden; border: 1px solid var(--line); background: #13223b; }
+  .map2d svg { width: 100%; height: 100%; display: block; }
+  .poi { cursor: pointer; }
+  .poi circle.dot { fill: var(--gold); stroke: #0c1424; stroke-width: 2; }
+  .poi text { font-size: 15px; fill: #fff; paint-order: stroke; stroke: rgba(12,20,36,.85); stroke-width: 4px; }
+  .poi.sel circle.dot { fill: var(--red); }
+  .poi circle.halo { fill: none; stroke: var(--red); stroke-width: 3; opacity: 0; }
+  .poi.sel circle.halo { opacity: 1; animation: pulse 1.4s infinite; }
+  @keyframes pulse { from { r: 8; opacity: 1; } to { r: 30; opacity: 0; } }
+  .vtag { position: absolute; left: 14px; bottom: 12px; font-size: 17px; background: rgba(12,20,36,.85); padding: 4px 10px; border-radius: 6px; z-index: 3; }
+  .syncbar { position: absolute; left: 110px; right: 110px; top: 920px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
+  .syncbar .card { padding: 14px 18px; border-top: 5px solid var(--c); }
+  .syncbar b { font-size: 22px; } .syncbar span { font-size: 17px; color: var(--text-2); display: block; margin-top: 4px; line-height: 1.5; }
+  .log { position: absolute; left: 960px; top: 220px; font-size: 18px; color: var(--accent); }
+
+  /* 技术路线 */
+  .route { position: absolute; left: 110px; right: 110px; top: 200px; display: grid; grid-template-columns: repeat(5, 1fr); gap: 22px; }
+  .stage { padding: 0; cursor: pointer; overflow: hidden; transition: transform .25s, opacity .25s; }
+  .stage .hd { background: var(--c); padding: 22px 22px; font-size: 32px; font-weight: 700; position: relative; }
+  .stage .hd small { display: block; font-size: 17px; font-weight: 400; opacity: .85; margin-top: 2px; }
+  .stage .it { padding: 30px 22px; border-bottom: 1px solid var(--line); }
+  .stage .it b { font-size: 26px; display: block; margin-bottom: 6px; } .stage .it span { font-size: 20px; color: var(--text-2); }
+  .route.focus .stage { opacity: .35; } .route.focus .stage.sel { opacity: 1; transform: translateY(-8px); }
+  .detail { position: absolute; left: 110px; right: 110px; top: 800px; padding: 22px 28px; font-size: 22px; line-height: 1.7; min-height: 120px; }
+  .detail b { color: var(--gold); }
+
+  /* 架构 */
+  .arch { position: absolute; left: 110px; width: 1220px; top: 190px; }
+  .layer { display: grid; grid-template-columns: 170px 1fr; gap: 16px; margin-bottom: 18px; }
+  .layer .ln { display: grid; place-items: center; font-size: 26px; font-weight: 700; border-radius: 12px; background: var(--c); writing-mode: horizontal-tb; }
+  .layer .boxes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+  .comp { padding: 26px 20px; min-height: 150px; cursor: pointer; border: 1px solid var(--line); transition: border-color .2s, background .2s; }
+  .comp b { display: block; font-size: 26px; margin-bottom: 8px; } .comp span { font-size: 20px; color: var(--text-2); }
+  .comp:hover, .comp.sel { border-color: var(--gold); background: #1f2f4f; }
+  .arrow { text-align: center; color: var(--text-2); font-size: 20px; margin: 4px 0 20px 186px; }
+  .why { position: absolute; left: 1380px; right: 110px; top: 190px; padding: 26px 28px; height: 790px; }
+  .why h4 { margin: 0 0 6px; font-size: 30px; color: var(--gold); }
+  .why .role { font-size: 20px; color: var(--accent); margin-bottom: 16px; }
+  .why p { font-size: 21px; line-height: 1.75; color: #d7deea; margin: 0 0 12px; }
+  .prod { position: absolute; left: 110px; width: 1220px; top: 880px; padding: 16px 22px; font-size: 19px; color: var(--text-2); line-height: 1.6; }
+
+  /* 空间分析 */
+  .chart { position: absolute; left: 110px; top: 180px; width: 1180px; height: 740px; padding: 24px 30px; }
+  .chart h3 { margin: 0; font-size: 28px; } .chart .sub { font-size: 18px; color: var(--text-2); margin-top: 6px; }
+  .chart .tog { position: absolute; right: 30px; top: 22px; display: flex; gap: 8px; }
+  .chart .tog button.chip { font-size: 17px; padding: 6px 12px; }
+  #prof text { font-family: inherit; }
+  .tip { position: absolute; pointer-events: none; background: rgba(5,10,20,.92); border: 1px solid rgba(255,255,255,.2); border-radius: 8px;
+    padding: 8px 12px; font-size: 18px; line-height: 1.5; white-space: nowrap; display: none; z-index: 5; }
+  .stats { position: absolute; left: 1330px; right: 110px; top: 180px; display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .stat { padding: 18px 20px; }
+  .stat .v { font-size: 44px; font-weight: 700; } .stat .v small { font-size: 22px; font-weight: 400; color: var(--text-2); margin-left: 4px; }
+  .stat .k { font-size: 18px; color: var(--text-2); margin-top: 4px; }
+  .ana { position: absolute; left: 1330px; right: 110px; top: 560px; }
+  .ana .card { padding: 16px 20px; margin-bottom: 12px; border-left: 5px solid var(--c); }
+  .ana b { font-size: 22px; } .ana span { display: block; font-size: 17px; color: var(--text-2); line-height: 1.55; margin-top: 4px; }
+
+  /* 计划 */
+  .gantt { position: absolute; left: 110px; right: 110px; top: 210px; padding: 30px 34px; }
+  .grow { display: grid; grid-template-columns: 300px repeat(6, 1fr); align-items: center; height: 92px; border-bottom: 1px solid var(--line); position: relative; }
+  .grow.hdr { height: 54px; font-size: 22px; color: var(--text-2); }
+  .grow.hdr div { text-align: center; }
+  .grow .nm { font-size: 25px; font-weight: 600; }
+  .bar { height: 50px; border-radius: 4px; background: var(--navy); display: flex; align-items: center; padding: 0 14px; font-size: 18px; white-space: nowrap; overflow: visible; cursor: default; margin: 0 2px; }
+  .bar.cur { background: var(--gold); color: #0c1424; font-weight: 600; }
+  .grow:hover .bar { filter: brightness(1.2); }
+  .nowline { position: absolute; top: 84px; bottom: 30px; width: 2px; background: var(--red); }
+  .nowtag { position: absolute; bottom: -28px; transform: translateX(-50%); font-size: 17px; color: var(--red); white-space: nowrap; }
+  .gdesc { position: absolute; left: 110px; right: 110px; top: 900px; font-size: 22px; color: var(--text-2); }
+
+  /* 成果 */
+  .outs { position: absolute; left: 110px; width: 1050px; top: 200px; }
+  .out { display: flex; gap: 22px; align-items: center; padding: 22px 26px; margin-bottom: 16px; }
+  .out .n { font-size: 40px; font-weight: 700; color: var(--gold); width: 46px; }
+  .out b { font-size: 30px; display: block; } .out span { font-size: 21px; color: var(--text-2); }
+  .thanks { position: absolute; left: 1250px; right: 110px; top: 330px; text-align: center; }
+  .thanks .big { font-size: 120px; font-weight: 700; letter-spacing: 20px; }
+  .thanks .sm { font-size: 34px; color: var(--text-2); margin-top: 20px; letter-spacing: 4px; }
+
+  /* 界面：进度、页码、备注、目录、帮助 */
+  #progress { position: fixed; left: 0; top: 0; height: 4px; background: var(--gold); transition: width .3s; z-index: 20; }
+  #pageno { position: fixed; right: 18px; bottom: 14px; font-size: 14px; color: var(--text-2); z-index: 20; }
+  #navbtns { position: fixed; right: 90px; bottom: 8px; display: flex; gap: 6px; z-index: 20; opacity: .35; transition: opacity .2s; }
+  #navbtns:hover { opacity: 1; }
+  #navbtns button { background: rgba(21,32,54,.9); color: var(--text); border: 1px solid var(--line); border-radius: 6px; padding: 4px 10px; font: inherit; font-size: 14px; cursor: pointer; }
+  #notes { position: fixed; left: 0; right: 0; bottom: 0; max-height: 34vh; overflow: auto; background: rgba(8,14,26,.96); border-top: 2px solid var(--gold);
+    padding: 16px 28px 22px; font-size: 18px; line-height: 1.8; z-index: 25; display: none; }
+  #notes h5 { margin: 0 0 6px; font-size: 14px; color: var(--gold); font-weight: 600; letter-spacing: 2px; }
+  #overview { position: fixed; inset: 0; background: rgba(5,10,20,.96); z-index: 30; display: none; padding: 50px 60px; overflow: auto; }
+  #overview h3 { margin: 0 0 24px; font-size: 24px; }
+  #overview .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 18px; }
+  #overview .item { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 18px; cursor: pointer; }
+  #overview .item:hover, #overview .item.cur { border-color: var(--gold); }
+  #overview .item small { color: var(--accent); font-size: 14px; } #overview .item div { font-size: 20px; margin-top: 6px; }
+  #help { position: fixed; left: 50%; top: 50%; transform: translate(-50%,-50%); background: var(--panel); border: 1px solid var(--line); border-radius: 12px;
+    padding: 22px 30px; z-index: 31; display: none; font-size: 17px; line-height: 2; }
+  #help td:first-child { padding-right: 24px; }
+</style></head>
+<body>
+<div id="deck">
+
+<!-- 1 封面 -->
+<section class="slide" id="s-cover" data-title="封面" data-note="01-cover">
+  <div class="bgimg" id="coverbg"></div><div class="shade"></div>
+  <div class="t">
+    <div class="kind">本科毕业论文（设计）开题汇报</div>
+    <h1>面向智慧公园的<em>二三维一体化</em><br>WebGIS 系统设计与实现</h1>
+    <div class="subt">—— 以和平县阳明公园为例</div>
+    <div class="meta">嘉应学院 地理科学与旅游学院 · 地理信息科学专业 2027 届<br>选题类型：计算机软件设计</div>
+  </div>
+  <div class="go">按 <kbd>→</kbd> / <kbd>空格</kbd> 翻页 · <kbd>S</kbd> 讲稿 · <kbd>O</kbd> 目录 · <kbd>F</kbd> 全屏 · <kbd>?</kbd> 帮助</div>
+  <div class="src" style="left:auto;right:40px">底图：Sentinel-2 cloudless 2023 by EOX（CC BY-NC-SA 4.0）</div>
+</section>
+
+<!-- 2 研究区 + 三维模型 -->
+<section class="slide" id="s-area" data-title="研究区概况" data-note="02-terrain">
+  <div class="head"><span class="no">01</span><h2>研究区概况 · 阳明公园三维模型</h2></div>
+  <div class="facts">
+    <div class="fact card" style="--c:var(--navy)"><b>位置</b><span>广东省河源市和平县城东侧 · 东山岭西段<br>阳明博物馆与王阳明雕像位于山脊平台</span></div>
+    <div class="fact card" style="--c:var(--red)"><b>666 级“天梯”</b><span><span class="big" id="f-len">240</span> m 水平 · 升高 <span class="big" id="f-rise">89</span> m<br>平均坡度约 <span id="f-slope">20</span>°（30 m DEM 估算）</span></div>
+    <div class="fact card" style="--c:var(--green)"><b>高程</b><span>博物馆广场约 251–255 m · 县城一侧约 155 m<br>东山岭高点 316.8 m（DSM）</span></div>
+    <div class="fact card" style="--c:var(--gold)"><b>可交互</b><span>拖动旋转、滚轮缩放；点击天梯、博物馆、雕像、园路查看属性</span></div>
+  </div>
+  <div class="slot3d" data-slot="area" style="left:680px; top:190px; width:1130px; height:780px;">
+    <div class="v3btns"><button class="chip on" data-v="overview">全景</button><button class="chip" data-v="steps">天梯</button><button class="chip" data-v="museum">博物馆广场</button>
+      <button class="chip" data-tex="sat">卫星影像</button><button class="chip" data-exag>夸张 2×</button></div>
+  </div>
+  <div class="src" style="left:680px;bottom:70px">地形：Copernicus GLO-30 DEM（DSM，平滑）· 要素：© OpenStreetMap 贡献者（ODbL）· 建筑高度、天梯宽度、雕像造型为示意</div>
+</section>
+
+<!-- 3 选题背景 -->
+<section class="slide" id="s-bg" data-title="选题背景" data-note="03-background">
+  <div class="head"><span class="no">02</span><h2>选题背景</h2></div>
+  <div class="hint" style="position:absolute;left:110px;top:180px;font-size:22px">从滑坡隐患到城市公园 · 点击卡片展开</div>
+  <div class="rail"></div>
+  <div class="timeline">
+    <div class="card frag" style="--c:var(--red)"><div class="when">治理前</div><b>西坡大型滑坡群</b><p>曾是广东省重大地质灾害隐患之一 [19]</p>
+      <div class="more">滑坡隐患是东山岭开展治理、继而建设公园的起点。</div></div>
+    <div class="card frag" style="--c:var(--orange)"><div class="when">2003 年 9 月起</div><b>切顶削坡治理</b><p>实施切顶削坡等治理工程，消除滑坡威胁</p>
+      <div class="more">治理工程改变了山体形态，公开 DEM 难以反映，需要实地数据核对。</div></div>
+    <div class="card frag" style="--c:var(--green)"><div class="when">治理后</div><b>建成阳明公园</b><p>灾害治理与生态景观相融合</p>
+      <div class="more">以王阳明文化为主题，建设阳明博物馆、王阳明雕像与环形园路。</div></div>
+    <div class="card frag" style="--c:var(--accent)"><div class="when">现在</div><b>县城公共空间</b><p>666 级“天梯”、阳明博物馆，县城居民休闲健身与游客游览</p>
+      <div class="more">高差大、步道多，对“坡度友好的路线”和“观景视野”有真实需求——这正是本系统要回答的问题。</div></div>
+  </div>
+  <div class="src">[19] 易顺民, 卢薇, 刘卫平. 广东和平县东山岭滑坡特征及防治对策[J]. 热带地理, 2010, 30(1): 18-23.</div>
+</section>
+
+<!-- 4 研究现状 -->
+<section class="slide" id="s-status" data-title="研究现状与不足" data-note="04-status">
+  <div class="head"><span class="no">03</span><h2>研究现状与不足</h2></div>
+  <div class="cols2">
+    <div>
+      <h3>发展趋势</h3>
+      <div class="trend card frag"><b>WebGIS 服务化</b><span>静态地图 → OGC 服务（WMS / WFS / WMTS）→ 浏览器端渲染</span></div>
+      <div class="trend card frag"><b>Web 三维可视化</b><span>WebGL、CesiumJS 无插件三维；3D Tiles 分层流式加载</span></div>
+      <div class="trend card frag"><b>实景三维与数字孪生</b><span>实景三维中国建设；景区、校园三维应用不断出现</span></div>
+    </div>
+    <div>
+      <h3 style="color:var(--orange)">现有不足</h3>
+      <div class="gap card frag"><div class="n">1</div><div><b>二三维“拼接”而非一体化</b><span>两套数据、两套界面，数据同步与交互联动不足</span></div></div>
+      <div class="gap card frag"><div class="n">2</div><div><b>公园系统缺少地形分析</b><span>多为二维导览图或单纯三维展示，较少做路线规划与观景视野分析</span></div></div>
+      <div class="gap card frag"><div class="n">3</div><div><b>轻量开源方案少</b><span>商业平台成本高，面向中小尺度场景的开源方案及性能量化评价较少</span></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 5 一体化机制：二三维联动演示 -->
+<section class="slide" id="s-mech" data-title="研究目标与一体化机制" data-note="05-mechanism">
+  <div class="head"><span class="no">04</span><h2>研究目标与一体化机制</h2></div>
+  <div class="goal">基于开源技术栈，实现面向游客与管理者的二三维一体化 WebGIS 原型系统：<b>二维与三维共用一套数据和服务，两种视图可同步、可联动。</b>
+    </div>
+  <div class="map2d"><svg id="map2d"></svg><div class="vtag">二维视图 · 点击地图上的点</div></div>
+  <div class="slot3d" data-slot="mech" style="left:960px; top:260px; width:850px; height:640px;"><div class="vtag">三维视图 · 点击模型要素</div></div>
+  <div class="syncbar">
+    <div class="card" style="--c:var(--navy)"><b>统一数据</b><span>二维要素与三维模型用同一编号关联</span></div>
+    <div class="card" style="--c:var(--green)"><b>统一坐标</b><span>WGS84 / CGCS2000，二维以 Web 墨卡托显示</span></div>
+    <div class="card" style="--c:var(--orange)"><b>视图同步</b><span>地图中心、分辨率 ⇄ 三维相机位置、高度</span></div>
+    <div class="card" style="--c:var(--purple)"><b>交互联动</b><span>一侧选中，另一侧高亮并飞行定位</span></div>
+  </div>
+</section>
+
+<!-- 6 技术路线 -->
+<section class="slide" id="s-route" data-title="技术路线" data-note="06-route">
+  <div class="head"><span class="no">05</span><h2>技术路线</h2></div>
+  <div class="route" id="route">
+    <div class="stage card" style="--c:#2e4a7a" data-d="<b>需求分析</b>：通过文献调研明确 WebGIS、三维 GIS 与智慧公园的研究进展；面向游客与公园管理者做需求调研；确定 Vue3 + OpenLayers + Cesium 的开源技术栈。">
+      <div class="hd">需求分析<small>阶段 1</small></div><div class="it"><b>文献调研</b><span>WebGIS / 三维 GIS / 智慧公园</span></div><div class="it"><b>用户需求调研</b><span>游客 · 公园管理者</span></div><div class="it"><b>技术选型</b><span>Vue3 + OpenLayers + Cesium</span></div></div>
+    <div class="stage card" style="--c:#b5651d" data-d="<b>数据准备</b>：二维数据来自影像矢量化与实地调查；亭台门楼等建筑建模后切片为 3D Tiles；地形采用公开 DEM 与无人机 DSM，底图使用天地图。">
+      <div class="hd">数据准备<small>阶段 2</small></div><div class="it"><b>二维数据</b><span>影像矢量化 · 实地调查</span></div><div class="it"><b>三维数据</b><span>亭台门楼建模 → 3D Tiles</span></div><div class="it"><b>地形与底图</b><span>DEM / 无人机 DSM · 天地图</span></div></div>
+    <div class="stage card" style="--c:#2e7d32" data-d="<b>系统设计</b>：数据、服务、表现三层架构；PostGIS + pgRouting 数据库设计；从数据、坐标、视图、交互四方面设计二三维一体化机制。">
+      <div class="hd">系统设计<small>阶段 3</small></div><div class="it"><b>总体架构</b><span>数据 · 服务 · 表现三层</span></div><div class="it"><b>数据库设计</b><span>PostGIS + pgRouting</span></div><div class="it"><b>一体化机制</b><span>数据 · 坐标 · 视图 · 交互</span></div></div>
+    <div class="stage card" style="--c:#6a1b9a" data-d="<b>系统实现</b>：二维模块（浏览、查询、量测、坡度导航），三维模块（地形、漫游、可视域、剖面），以及分屏同步与选中联动。">
+      <div class="hd">系统实现<small>阶段 4</small></div><div class="it"><b>二维模块</b><span>浏览 · 查询 · 量测 · 坡度导航</span></div><div class="it"><b>三维模块</b><span>地形 · 漫游 · 可视域 · 剖面</span></div><div class="it"><b>二三维联动</b><span>分屏同步 · 选中联动</span></div></div>
+    <div class="stage card" style="--c:#9c7c00" data-d="<b>测试评价</b>：编写功能测试用例；测量加载时间与帧率，对比不同 DEM 的地形精度；用 SUS 问卷（不少于 20 人）评价可用性。">
+      <div class="hd">测试评价<small>阶段 5</small></div><div class="it"><b>功能测试</b><span>测试用例</span></div><div class="it"><b>性能与精度</b><span>加载时间 · FPS · 地形精度对比</span></div><div class="it"><b>可用性评价</b><span>SUS 问卷（≥ 20 人）</span></div></div>
+  </div>
+  <div class="detail card" id="routeDetail"><span class="muted">点击任一阶段查看说明。</span>　成果：阳明公园二三维一体化 WebGIS 原型系统 · 公园二三维数据集 · 毕业论文</div>
+</section>
+
+<!-- 7 系统架构 -->
+<section class="slide" id="s-arch" data-title="系统总体架构" data-note="07-architecture">
+  <div class="head"><span class="no">06</span><h2>系统总体架构</h2></div>
+  <div class="arch">
+    <div class="layer"><div class="ln" style="--c:#2e4a7a">表现层</div><div class="boxes">
+      <div class="comp card" data-k="ol"><b>二维视图</b><span>OpenLayers</span></div><div class="comp card" data-k="cesium"><b>三维视图</b><span>CesiumJS</span></div>
+      <div class="comp card" data-k="vue"><b>界面与状态</b><span>Vue3 · Element Plus · Pinia</span></div><div class="comp card" data-k="echarts"><b>统计图表</b><span>ECharts</span></div></div></div>
+    <div class="arrow">▲ HTTP / OGC 服务 ▼</div>
+    <div class="layer"><div class="ln" style="--c:#2e7d32">服务层</div><div class="boxes">
+      <div class="comp card" data-k="geoserver"><b>地图服务</b><span>GeoServer WMS / WFS / WMTS</span></div><div class="comp card" data-k="fastapi"><b>业务接口</b><span>FastAPI 查询 · 搜索 · 管理</span></div>
+      <div class="comp card" data-k="pgrouting"><b>路径分析</b><span>pgRouting（坡度加权）</span></div><div class="comp card" data-k="nginx"><b>静态资源</b><span>Nginx · 3D Tiles · 地形切片</span></div></div></div>
+    <div class="arrow">▲ SQL / 文件 ▼</div>
+    <div class="layer"><div class="ln" style="--c:#b5651d">数据层</div><div class="boxes">
+      <div class="comp card" data-k="postgis"><b>空间数据库</b><span>PostgreSQL + PostGIS</span></div><div class="comp card" data-k="tiles"><b>三维模型</b><span>3D Tiles（glTF）</span></div>
+      <div class="comp card" data-k="qm"><b>地形数据</b><span>quantized-mesh</span></div><div class="comp card" data-k="tdt"><b>在线底图</b><span>天地图 WMTS</span></div></div></div>
+  </div>
+  <div class="prod card"><b style="color:var(--text)">数据生产</b>　QGIS / Blender / Python：影像矢量化 → 属性采集 → 拓扑检查 → 入库；建筑建模 → glTF → 3D Tiles 切片；DEM / DSM → 地形切片</div>
+  <div class="why card" id="why"><h4>组件说明</h4><div class="role">将鼠标移到左侧组件上</div>
+    <p>三层架构让二维和三维视图共用同一套数据库和服务：同一要素在 PostGIS 中只存一份，二维通过 GeoServer 发布，三维通过 3D Tiles 加载，二者用要素编号关联。</p></div>
+</section>
+
+<!-- 8 空间分析 -->
+<section class="slide" id="s-ana" data-title="空间分析与地形精度" data-note="08-analysis">
+  <div class="head"><span class="no">07</span><h2>空间分析与地形精度</h2></div>
+  <div class="chart card">
+    <h3>东山岭东西向地形剖面（过高点）</h3>
+    <div class="sub">Copernicus GLO-30 DEM，北纬 24.445°，剖面长约 2.8 km；高程为 DSM（含植被），EGM2008 基准 · 鼠标移入查看高程</div>
+    <div class="tog"><button class="chip on" data-a="steps">天梯段</button><button class="chip on" data-a="poi">地标</button><button class="chip" data-a="slope">坡度着色</button></div>
+    <svg id="prof" width="1120" height="620" viewBox="0 0 1120 620"></svg>
+    <div class="tip" id="ptip"></div>
+  </div>
+  <div class="stats">
+    <div class="stat card"><div class="v">666<small>级</small></div><div class="k">“天梯”台阶数（OSM）</div></div>
+    <div class="stat card"><div class="v" id="st-len">240<small>m</small></div><div class="k">水平长度</div></div>
+    <div class="stat card"><div class="v" id="st-rise">89<small>m</small></div><div class="k">高差（DEM 估算）</div></div>
+    <div class="stat card"><div class="v" id="st-slope">20<small>°</small></div><div class="k">平均坡度</div></div>
+  </div>
+  <div class="ana">
+    <div class="card" style="--c:var(--orange)"><b>顾及坡度的路径导航</b><span>以步道长度与坡度构建通行成本，对比“天梯”直上与缓坡步道</span></div>
+    <div class="card" style="--c:var(--green)"><b>可视域分析</b><span>计算山顶观景点可见范围，二三维同步显示</span></div>
+    <div class="card" style="--c:var(--purple)"><b>地形精度对比</b><span>SRTM、ASTER GDEM、Copernicus 三种 30 m DEM，以 GNSS 检查点计算 RMSE</span></div>
+  </div>
+</section>
+
+<!-- 9 研究计划 -->
+<section class="slide" id="s-plan" data-title="研究计划" data-note="09-plan">
+  <div class="head"><span class="no">08</span><h2>研究计划</h2></div>
+  <div class="gantt card" id="gantt"></div>
+  <div class="gdesc">金色为当前阶段；鼠标移到任务上查看工作内容。</div>
+</section>
+
+<!-- 10 预期成果 -->
+<section class="slide" id="s-out" data-title="预期成果" data-note="10-outcome">
+  <div class="head"><span class="no">09</span><h2>预期成果</h2></div>
+  <div class="outs">
+    <div class="out card frag"><div class="n">1</div><div><b>原型系统</b><span>阳明公园二三维一体化 WebGIS（源代码、部署说明、演示视频）</span></div></div>
+    <div class="out card frag"><div class="n">2</div><div><b>二三维数据集</b><span>步道网络、景点与设施 POI、地形切片与 3D Tiles 模型</span></div></div>
+    <div class="out card frag"><div class="n">3</div><div><b>测试评价报告</b><span>功能、性能与可用性测试；不同精度地形的定量对比</span></div></div>
+    <div class="out card frag"><div class="n">4</div><div><b>毕业论文</b><span>约 1.5 万字</span></div></div>
+    <div class="out card frag"><div class="n">5</div><div><b>延伸成果</b><span>视完成情况申请软件著作权或整理小论文</span></div></div>
+  </div>
+  <div class="thanks frag"><div class="big">谢谢</div><div class="sm">敬请各位老师批评指正</div></div>
+</section>
+
+<div id="park3d"><div class="loading3d">三维模型加载中…</div></div>
+</div>
+
+<div id="progress"></div>
+<div id="pageno"></div>
+<div id="navbtns"><button data-go="prev">◀</button><button data-go="next">▶</button><button data-go="notes">讲稿</button><button data-go="ov">目录</button><button data-go="fs">全屏</button></div>
+<div id="notes"><h5>讲稿</h5><div id="notesText"></div></div>
+<div id="overview"><h3>目录（点击跳转，Esc 关闭）</h3><div class="grid" id="ovgrid"></div></div>
+<div id="help"><table>
+  <tr><td><kbd>→</kbd> <kbd>空格</kbd> <kbd>PgDn</kbd></td><td>下一步 / 下一页</td></tr>
+  <tr><td><kbd>←</kbd> <kbd>PgUp</kbd></td><td>上一页</td></tr>
+  <tr><td><kbd>Home</kbd> <kbd>End</kbd></td><td>第一页 / 最后一页</td></tr>
+  <tr><td><kbd>S</kbd></td><td>显示 / 隐藏讲稿（旁白文本）</td></tr>
+  <tr><td><kbd>O</kbd></td><td>目录</td></tr>
+  <tr><td><kbd>F</kbd></td><td>全屏</td></tr>
+  <tr><td><kbd>?</kbd></td><td>帮助</td></tr></table></div>
+
+<script src="../assets/terrain.js"></script>
+<script src="../park/park-data.js"></script>
+<script src="../park/park3d.bundle.js"></script>
+<script src="notes.js"></script>
+<script>
+(() => {
+  const ASSET = window.PPT_ASSETS || { cover: '../assets/texture.jpg', map: '../park/park-map.jpg', sat: '../park/park-sat.jpg' };
+  const NOTES = window.NOTES || {};
+  const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const NS = 'http://www.w3.org/2000/svg';
+  const svgEl = (parent, tag, attrs = {}, text) => { const e = document.createElementNS(NS, tag);
+    for (const k in attrs) e.setAttribute(k, attrs[k]); if (text != null) e.textContent = text; parent.appendChild(e); return e; };
+  $('#coverbg').style.backgroundImage = `url("${ASSET.cover}")`;
+
+  // ---------- 翻页 ----------
+  const deck = $('#deck'), slides = $$('.slide');
+  let cur = 0;
+  function fit() {
+    const s = Math.min(innerWidth / 1920, innerHeight / 1080);
+    deck.style.transform = `translate(-50%,-50%) scale(${s})`;
+  }
+  addEventListener('resize', fit); fit();
+  function show(i, fromEnd = false) {
+    i = Math.max(0, Math.min(slides.length - 1, i));
+    slides.forEach((s, k) => s.classList.toggle('active', k === i));
+    const frags = $$('.frag', slides[i]);
+    frags.forEach((f) => f.classList.toggle('on', fromEnd));
+    cur = i;
+    $('#progress').style.width = ((i + 1) / slides.length * 100) + '%';
+    $('#pageno').textContent = `${i + 1} / ${slides.length}`;
+    $('#notesText').textContent = NOTES[slides[i].dataset.note] || '（本页无讲稿）';
+    history.replaceState(null, '', '#' + (i + 1));
+    onEnter(slides[i]);
+  }
+  function next() {
+    const hidden = $$('.frag:not(.on)', slides[cur]);
+    if (hidden.length) hidden[0].classList.add('on'); else if (cur < slides.length - 1) show(cur + 1);
+  }
+  function prev() { if (cur > 0) show(cur - 1, true); }
+  const toggle = (el, d = 'block') => el.style.display = el.style.display === d ? 'none' : d;
+  const fs = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+  addEventListener('keydown', (e) => {
+    if (e.target.tagName === 'INPUT') return;
+    const k = e.key;
+    if ($('#overview').style.display === 'block' && k === 'Escape') { toggle($('#overview')); return; }
+    if (['ArrowRight', 'PageDown', ' ', 'Enter'].includes(k)) { e.preventDefault(); next(); }
+    else if (['ArrowLeft', 'PageUp', 'Backspace'].includes(k)) { e.preventDefault(); prev(); }
+    else if (k === 'Home') show(0); else if (k === 'End') show(slides.length - 1, true);
+    else if (k === 's' || k === 'S') toggle($('#notes'));
+    else if (k === 'o' || k === 'O') toggle($('#overview'));
+    else if (k === 'f' || k === 'F') fs();
+    else if (k === '?' || k === '/') toggle($('#help'));
+    else if (k === 'Escape') { $('#help').style.display = 'none'; $('#notes').style.display = 'none'; }
+  });
+  let tx = null;
+  addEventListener('touchstart', (e) => { tx = e.touches[0].clientX; }, { passive: true });
+  addEventListener('touchend', (e) => { if (tx == null || e.target.closest('.slot3d')) return;
+    const d = e.changedTouches[0].clientX - tx; if (Math.abs(d) > 60) (d < 0 ? next : prev)(); tx = null; });
+  $$('#navbtns button').forEach((b) => b.onclick = () => ({ prev, next, notes: () => toggle($('#notes')), ov: () => toggle($('#overview')), fs })[b.dataset.go]());
+  slides.forEach((s, i) => { const d = document.createElement('div'); d.className = 'item';
+    d.innerHTML = `<small>${String(i + 1).padStart(2, '0')}</small><div>${s.dataset.title}</div>`;
+    d.onclick = () => { $('#overview').style.display = 'none'; show(i, true); }; $('#ovgrid').appendChild(d); });
+
+  // ---------- 三维模型（第 2、5 页共用一个查看器，进入页面时移入对应插槽） ----------
+  const host = $('#park3d');
+  host.remove();
+  let viewer = null;
+  const linkHandlers = [];
+  function ensureViewer(slot) {
+    slot.appendChild(host);
+    if (!viewer) {
+      viewer = Park3D.createParkViewer(host, { data: window.PARK, textures: { map: ASSET.map, sat: ASSET.sat },
+        onSelect: (info) => linkHandlers.forEach((f) => f(info)) });
+      $('.loading3d', host)?.remove();
+      window.viewer = viewer;
+      const st = viewer.stats;
+      $('#f-len').textContent = $('#st-len').firstChild.textContent = Math.round(st.stepsLength);
+      $('#f-rise').textContent = $('#st-rise').firstChild.textContent = Math.round(st.stepsRise);
+      $('#f-slope').textContent = $('#st-slope').firstChild.textContent = Math.round(st.slope);
+    }
+    viewer.resume(); viewer.resize();
+  }
+  function onEnter(slide) {
+    const slot = $('.slot3d', slide);
+    if (slot) ensureViewer(slot); else if (viewer) viewer.pause();
+  }
+  // 第 2 页的属性面板与按钮
+  const areaSlot = $('[data-slot="area"]');
+  const info = document.createElement('div'); info.className = 'v3info'; areaSlot.appendChild(info);
+  linkHandlers.push((d) => {
+    if (!areaSlot.contains(host)) return;
+    if (!d) { info.style.display = 'none'; return; }
+    info.innerHTML = `<h4>${d.title}</h4><table>${d.rows.map(([k, v]) => `<tr><td>${k}</td><td>${v}</td></tr>`).join('')}</table>`;
+    info.style.display = 'block';
+  });
+  $$('[data-v]', areaSlot).forEach((b) => b.onclick = () => { $$('[data-v]', areaSlot).forEach((x) => x.classList.toggle('on', x === b)); viewer.flyTo(b.dataset.v); });
+  $('[data-tex]', areaSlot).onclick = (e) => { const on = e.target.classList.toggle('on'); viewer.setTexture(on ? 'sat' : 'map'); };
+  $('[data-exag]', areaSlot).onclick = (e) => { const on = e.target.classList.toggle('on'); viewer.setExag(on ? 2 : 1); };
+
+  // ---------- 第 5 页：二维地图 ⇄ 三维模型联动 ----------
+  (function map2d() {
+    const D = window.PARK, W = (D.cols - 1) * D.step, H = (D.rows - 1) * D.step;
+    const f = D.features, cen = (p) => p.reduce((a, q) => [a[0] + q[0] / p.length, a[1] + q[1] / p.length], [0, 0]);
+    const park = f.find((x) => x.kind === 'park' && x.name.includes('东山岭')), pc = cen(park.pts);
+    const steps = f.find((x) => x.kind === 'steps'), sp = steps.pts;
+    const museum = f.find((x) => x.kind === 'building' && x.name.includes('博物馆'));
+    const statue = f.find((x) => x.kind === 'artwork');
+    const pois = [
+      { name: '阳明博物馆', p: cen(museum.pts), view: 'museum', match: '博物馆', dy: -26 },
+      { name: '王阳明雕像', p: cen(statue.pts), view: 'museum', match: '雕像' },
+      { name: '666 级“天梯”', p: [(sp[0][0] + sp.at(-1)[0]) / 2, (sp[0][1] + sp.at(-1)[1]) / 2], view: 'steps', match: '天梯' },
+      { name: '东山岭公园', p: [pc[0] - 60, pc[1] + 110], view: 'overview', match: '东山岭公园' },
+    ];
+    const svg = $('#map2d'), vw = 760, vh = vw * 640 / 820;
+    svg.setAttribute('viewBox', `${pc[0] - vw / 2} ${H - pc[1] - vh / 2} ${vw} ${vh}`);
+    svg.setAttribute('preserveAspectRatio', 'xMidYMid slice');
+    svgEl(svg, 'image', { href: ASSET.map, x: 0, y: 0, width: W, height: H, preserveAspectRatio: 'none' });
+    const nodes = pois.map((q) => {
+      const g = svgEl(svg, 'g', { class: 'poi', transform: `translate(${q.p[0]},${H - q.p[1]})` });
+      svgEl(g, 'circle', { class: 'halo', r: 8 }); svgEl(g, 'circle', { class: 'dot', r: 8 });
+      svgEl(g, 'text', { x: 12, y: 5 + (q.dy || 0) }, q.name);
+      g.onclick = () => select(q, true);
+      return { q, g };
+    });
+    function select(q, from2d) {
+      nodes.forEach((n) => n.g.classList.toggle('sel', n.q === q));
+      if (from2d && viewer && $('[data-slot="mech"]').contains(host)) viewer.flyTo(q.view);
+    }
+    linkHandlers.push((d) => {                         // 三维中点选 → 二维高亮
+      if (!$('[data-slot="mech"]').contains(host)) return;
+      const q = d && pois.find((x) => d.title.includes(x.match));
+      select(q || null, false);
+      if (q) viewer.flyTo(q.view);
+    });
+  })();
+
+  // ---------- 第 6、7 页 ----------
+  const route = $('#route');
+  $$('.stage', route).forEach((s) => s.onclick = () => {
+    const was = s.classList.contains('sel');
+    $$('.stage', route).forEach((x) => x.classList.remove('sel'));
+    route.classList.toggle('focus', !was);
+    if (!was) { s.classList.add('sel'); $('#routeDetail').innerHTML = s.dataset.d; }
+    else $('#routeDetail').innerHTML = '<span class="muted">点击任一阶段查看说明。</span>';
+  });
+  $$('#s-bg .timeline .card').forEach((c) => c.onclick = () => c.classList.toggle('open'));
+  const COMP = {
+    ol: ['OpenLayers', '二维视图', '加载天地图底图与 GeoServer 发布的公园要素，实现浏览、查询、量测和坡度导航的二维交互。'],
+    cesium: ['CesiumJS', '三维视图', '加载地形切片和 3D Tiles 建筑模型，实现三维漫游、可视域分析和剖面分析。'],
+    vue: ['Vue3 · Element Plus · Pinia', '界面与状态', '组织界面组件；Pinia 统一保存“当前选中要素”和视图状态，是二三维联动的中枢。'],
+    echarts: ['ECharts', '统计图表', '绘制地形剖面、路线高程曲线和统计图，与地图上的位置联动。'],
+    geoserver: ['GeoServer', '地图服务', '把 PostGIS 中的数据发布为 WMS / WFS / WMTS 标准服务，二维视图直接调用。'],
+    fastapi: ['FastAPI', '业务接口', '提供要素查询、搜索、设施管理等 REST 接口，返回 GeoJSON。'],
+    pgrouting: ['pgRouting', '路径分析', '在步道网络上计算最短路径；通行成本由长度和坡度共同决定，可避开“天梯”等陡坡。'],
+    nginx: ['Nginx', '静态资源', '托管前端页面、3D Tiles 和地形切片，并做反向代理。'],
+    postgis: ['PostgreSQL + PostGIS', '空间数据库', '统一存储步道、POI、设施等要素；二维与三维通过同一要素编号关联。'],
+    tiles: ['3D Tiles（glTF）', '三维模型', '亭台门楼等建筑在 Blender 中建模，导出 glTF 后切片为 3D Tiles，分层流式加载。'],
+    qm: ['quantized-mesh', '地形数据', '由 DEM / 无人机 DSM 生成的地形切片，供 CesiumJS 加载。'],
+    tdt: ['天地图 WMTS', '在线底图', '国家地理信息公共服务平台的影像与矢量底图，二三维共用。'],
+  };
+  $$('.comp').forEach((c) => c.onmouseenter = c.onclick = () => {
+    $$('.comp').forEach((x) => x.classList.toggle('sel', x === c));
+    const [t, r, p] = COMP[c.dataset.k];
+    $('#why').innerHTML = `<h4>${t}</h4><div class="role">${r}</div><p>${p}</p>`;
+  });
+
+  // ---------- 第 8 页：可交互地形剖面 ----------
+  (function profile() {
+    const P = window.TERRAIN.profile.points, svg = $('#prof'), tip = $('#ptip');
+    const L = 80, R = 1090, T = 50, B = 540, X1 = 2900, Y0 = 100, Y1 = 400;
+    const x = (d) => L + d / X1 * (R - L), y = (h) => B - (h - Y0) / (Y1 - Y0) * (B - T);
+    for (let h = Y0; h <= Y1; h += 50) {
+      svgEl(svg, 'line', { x1: L, x2: R, y1: y(h), y2: y(h), stroke: 'rgba(255,255,255,.08)' });
+      svgEl(svg, 'text', { x: L - 12, y: y(h) + 6, fill: '#a9b3c7', 'font-size': 17, 'text-anchor': 'end' }, h);
+    }
+    for (let d = 0; d <= 2500; d += 500) svgEl(svg, 'text', { x: x(d), y: B + 28, fill: '#a9b3c7', 'font-size': 17, 'text-anchor': 'middle' }, d);
+    svgEl(svg, 'text', { x: R, y: B + 56, fill: '#a9b3c7', 'font-size': 17, 'text-anchor': 'end' }, '距离（m，自西向东）');
+    svgEl(svg, 'text', { x: L - 12, y: T - 22, fill: '#a9b3c7', 'font-size': 17, 'text-anchor': 'end' }, '高程 m');
+    const line = P.map((p, i) => `${i ? 'L' : 'M'}${x(p[0]).toFixed(1)},${y(p[1]).toFixed(1)}`).join('');
+    svgEl(svg, 'path', { d: `${line}L${x(P.at(-1)[0])},${B}L${x(0)},${B}Z`, fill: 'rgba(95,179,230,.14)' });
+    // 坡度着色：每段按坡度深浅（单色相，越陡越深）
+    const gs = svgEl(svg, 'g', { id: 'slopeg', style: 'display:none' });
+    for (let i = 1; i < P.length; i++) {
+      const sl = Math.atan(Math.abs(P[i][1] - P[i - 1][1]) / (P[i][0] - P[i - 1][0])) * 180 / Math.PI;
+      const k = Math.min(1, sl / 25);
+      svgEl(gs, 'line', { x1: x(P[i - 1][0]), y1: y(P[i - 1][1]), x2: x(P[i][0]), y2: y(P[i][1]), stroke: `hsl(18, ${50 + 40 * k}%, ${78 - 40 * k}%)`, 'stroke-width': 6, 'stroke-linecap': 'round' });
+    }
+    svgEl(svg, 'path', { id: 'pline', d: line, fill: 'none', stroke: '#5fb3e6', 'stroke-width': 2.5, 'stroke-linejoin': 'round' });
+    const S = P[50], Wp = P[24], St0 = P[25], St1 = P[33], Mu = P[40];
+    const ga = svgEl(svg, 'g', { id: 'g-steps' });
+    svgEl(ga, 'line', { x1: x(St0[0]), x2: x(St1[0]), y1: y(St0[1]), y2: y(St1[1]), stroke: '#e0533f', 'stroke-width': 7, 'stroke-linecap': 'round' });
+    svgEl(ga, 'text', { x: x(St0[0]) - 14, y: y(St0[1]) - 80, fill: '#f2f4f8', 'font-size': 21, 'text-anchor': 'end', 'font-weight': 700 }, '666 级“天梯”');
+    svgEl(ga, 'text', { x: x(St0[0]) - 14, y: y(St0[1]) - 54, fill: '#a9b3c7', 'font-size': 18, 'text-anchor': 'end' }, '水平约 240 m');
+    svgEl(ga, 'text', { x: x(St0[0]) - 14, y: y(St0[1]) - 30, fill: '#a9b3c7', 'font-size': 18, 'text-anchor': 'end' }, '升高约 90 m');
+    const gp = svgEl(svg, 'g', { id: 'g-poi' });
+    svgEl(gp, 'line', { x1: x(S[0]), x2: x(S[0]), y1: y(S[1]) - 9, y2: y(S[1]) - 60, stroke: '#fff', 'stroke-width': 1.5 });
+    svgEl(gp, 'circle', { cx: x(S[0]), cy: y(S[1]), r: 7, fill: '#c9a227', stroke: '#152036', 'stroke-width': 2 });
+    svgEl(gp, 'text', { x: x(S[0]), y: y(S[1]) - 68, fill: '#f2f4f8', 'font-size': 20, 'text-anchor': 'middle', 'font-weight': 700 }, '东山岭高点 316.8 m');
+    svgEl(gp, 'circle', { cx: x(Wp[0]), cy: y(Wp[1]), r: 6, fill: '#fff', stroke: '#152036', 'stroke-width': 2 });
+    svgEl(gp, 'text', { x: x(Wp[0]), y: y(Wp[1]) + 32, fill: '#f2f4f8', 'font-size': 18, 'text-anchor': 'middle' }, '县城一侧 153.5 m');
+    svgEl(gp, 'circle', { cx: x(Mu[0]), cy: y(Mu[1]), r: 7, fill: '#3f9a52', stroke: '#152036', 'stroke-width': 2 });
+    svgEl(gp, 'text', { x: x(Mu[0]) + 12, y: y(Mu[1]) + 30, fill: '#f2f4f8', 'font-size': 18 }, '阳明博物馆 252.8 m');
+    // 十字线 + 提示框
+    const cross = svgEl(svg, 'g', { style: 'display:none' });
+    const vl = svgEl(cross, 'line', { y1: T, y2: B, stroke: 'rgba(255,255,255,.35)', 'stroke-dasharray': '4 4' });
+    const dot = svgEl(cross, 'circle', { r: 6, fill: '#5fb3e6', stroke: '#152036', 'stroke-width': 2 });
+    const hit = svgEl(svg, 'rect', { x: L, y: T, width: R - L, height: B - T, fill: 'transparent' });
+    const box = $('.chart');
+    hit.addEventListener('mousemove', (e) => {
+      const r = svg.getBoundingClientRect(), sx = (e.clientX - r.left) / r.width * 1120;
+      const d = (sx - L) / (R - L) * X1;
+      let i = Math.round(d / (P[1][0] - P[0][0])); i = Math.max(0, Math.min(P.length - 1, i));
+      const p = P[i], q = P[Math.max(0, i - 1)], n = P[Math.min(P.length - 1, i + 1)];
+      const sl = Math.atan(Math.abs(n[1] - q[1]) / (n[0] - q[0])) * 180 / Math.PI;
+      cross.style.display = ''; vl.setAttribute('x1', x(p[0])); vl.setAttribute('x2', x(p[0]));
+      dot.setAttribute('cx', x(p[0])); dot.setAttribute('cy', y(p[1]));
+      const where = i >= 25 && i <= 33 ? '<br><span style="color:#e0533f">“天梯”段</span>' : i >= 34 && i <= 42 ? '<br><span style="color:#7fd08f">博物馆平台</span>' : '';
+      tip.innerHTML = `距离 <b>${p[0]}</b> m<br>高程 <b>${p[1].toFixed(1)}</b> m<br>局部坡度 ${sl.toFixed(1)}°${where}`;
+      const br = box.getBoundingClientRect(), k = br.width / 1180;
+      tip.style.display = 'block';
+      const px = (r.left - br.left) / k + x(p[0]) * r.width / 1120 / k, py = (r.top - br.top) / k + y(p[1]) * r.height / 620 / k;
+      tip.style.left = (px + (px > 900 ? -190 : 18)) + 'px'; tip.style.top = (py - 90) + 'px';
+    });
+    hit.addEventListener('mouseleave', () => { cross.style.display = 'none'; tip.style.display = 'none'; });
+    $$('.tog button').forEach((b) => b.onclick = () => {
+      const on = b.classList.toggle('on');
+      if (b.dataset.a === 'slope') { $('#slopeg').style.display = on ? '' : 'none'; $('#pline').style.opacity = on ? .3 : 1; }
+      else $('#g-' + b.dataset.a).style.display = on ? '' : 'none';
+    });
+  })();
+
+  // ---------- 第 9 页：甘特图 ----------
+  (function gantt() {
+    const months = ['2026.12', '2027.1', '2027.2', '2027.3', '2027.4', '2027.5'];
+    const tasks = [
+      ['开题与环境搭建', 0, 1, '开题报告 · 分屏同步最小示例', '完成开题报告与答辩；搭建 Vue3 + OpenLayers + CesiumJS 开发环境，做出二三维分屏同步的最小示例。'],
+      ['实地调查与数据', 1, 1, '寒假返乡调查 · GNSS · 建模切片', '寒假返乡实地调查步道与设施；采集 GNSS 检查点；建筑建模并切片为 3D Tiles。'],
+      ['服务与基础模块', 2, 1, '数据库与服务发布 · 二三维基础模块', '建立 PostGIS 数据库，用 GeoServer 发布服务；完成二维、三维基础浏览模块。'],
+      ['联动与空间分析', 3, 1, '二三维联动 · 坡度导航 · 论文初稿', '实现选中联动、坡度加权路径、可视域与剖面分析；撰写论文初稿。'],
+      ['测试评价', 4, 1, '功能 · 性能 · 地形精度 · SUS', '功能测试、性能测试（加载时间、帧率）、三种 DEM 精度对比、SUS 问卷。'],
+      ['定稿与答辩', 5, 1, '部署与演示 · 论文定稿 · 答辩', '系统部署与演示视频；论文修改定稿；毕业答辩。'],
+    ];
+    const g = $('#gantt');
+    g.innerHTML = `<div class="grow hdr"><div></div>${months.map((m) => `<div>${m}</div>`).join('')}</div>` +
+      tasks.map(([n, s, d, label], i) => `<div class="grow" data-i="${i}"><div class="nm">${n}</div>` +
+        `<div class="bar${i === 0 ? ' cur' : ''}" style="grid-column:${s + 2} / span ${d}">${label}</div></div>`).join('');
+    const now = document.createElement('div'); now.className = 'nowline';
+    now.style.left = 'calc(34px + 300px + (100% - 68px - 300px) / 6 * 0.25)';
+    now.innerHTML = '<div class="nowtag">现在</div>';
+    g.appendChild(now);
+    const tip = document.createElement('div'); tip.className = 'tip'; g.appendChild(tip);
+    $$('.grow[data-i]', g).forEach((r) => {
+      r.onmouseenter = () => { const t = tasks[r.dataset.i]; tip.innerHTML = `<b>${t[0]}</b>（${months[t[1]]}）<br>${t[4]}`;
+        tip.style.display = 'block'; tip.style.whiteSpace = 'normal'; tip.style.width = '520px';
+        const b = $('.bar', r); tip.style.left = Math.min(b.offsetLeft + 34, 1700 - 560 - 220) + 'px'; tip.style.top = (r.offsetTop + 92) + 'px'; };
+      r.onmouseleave = () => { tip.style.display = 'none'; };
+    });
+  })();
+
+  addEventListener('hashchange', () => { const n = parseInt(location.hash.slice(1), 10);
+    if (Number.isFinite(n) && n - 1 !== cur) show(n - 1, true); });
+  const start = parseInt(location.hash.slice(1), 10);
+  show(Number.isFinite(start) ? start - 1 : 0, Number.isFinite(start) && start > 1);
+})();
+</script>
+</body></html>

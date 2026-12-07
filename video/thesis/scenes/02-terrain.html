@@ -10,6 +10,8 @@
   .label .stem { width: 2px; height: 70px; margin: 0 auto; background: rgba(255,255,255,.85); }
   .label.town .txt { font-size: 26px; }
   .label.town .stem { height: 40px; }
+  #lb-summit .stem { height: 170px; }
+  #lb-park .stem { height: 50px; }
   .info { position: absolute; left: 110px; top: 190px; width: 470px; padding: 28px 34px; z-index: 5;
           background: rgba(12,20,36,.80); }
   .info .row { display: flex; justify-content: space-between; font-size: 26px; line-height: 2.0; }
@@ -19,7 +21,9 @@
 </style></head>
 <body><div class="stage">
   <canvas id="c" width="1920" height="1080"></canvas>
-  <div class="label" id="lb-summit"><div class="txt">东山岭 · 阳明公园<span class="sub">DEM 最高点 316.8 m</span></div><div class="stem"></div></div>
+  <div class="label" id="lb-park"><div class="txt">阳明公园<span class="sub">阳明博物馆 · 王阳明雕像</span></div><div class="stem"></div></div>
+  <div class="label town" id="lb-steps"><div class="txt">666 级“天梯”</div><div class="stem"></div></div>
+  <div class="label town" id="lb-summit"><div class="txt">东山岭高点 316.8 m</div><div class="stem"></div></div>
   <div class="info card">
     <div class="row"><span class="k">位置</span><span>广东省河源市和平县</span></div>
     <div class="row"><span class="k">经纬度</span><span>114°56′E，24°27′N</span></div>
@@ -64,9 +68,11 @@ scene.add(sun);
 
 const vtx = (r, c) => { const i = r * T.cols + c; return new THREE.Vector3(pos.getX(i), pos.getY(i), pos.getZ(i)); };
 const summit = vtx(T.summit.row, T.summit.col);
+// 阳明博物馆与天梯位置来自 OpenStreetMap（博物馆 way 1263640113，天梯 way 531687610）
+const park = vtx(65, 61), steps = vtx(65, 50);
 
 const camera = new THREE.PerspectiveCamera(40, 1920 / 1080, 0.1, 200);
-const lbS = document.getElementById('lb-summit');
+const lbS = document.getElementById('lb-summit'), lbP = document.getElementById('lb-park'), lbSt = document.getElementById('lb-steps');
 const needle = document.getElementById('needle');
 const place = (el, p) => {
   const v = p.clone().project(camera);
@@ -76,21 +82,26 @@ const place = (el, p) => {
 
 const DUR = 16;
 const tl = makeScene({ no: '01', name: '研究区概况', duration: DUR, captions: [
-  [0.8, 5.6, '研究区位于广东省和平县城东侧的东山岭，山顶建有阳明公园'],
-  [5.6, 10.6, '公园依山而建，步道坡度变化大，适合三维展示与坡度分析'],
+  [0.8, 5.6, '研究区位于广东省和平县城东侧的东山岭，阳明公园位于东山岭西段'],
+  [5.6, 10.6, '从县城一侧沿 666 级“天梯”可直上公园，地形起伏明显'],
   [10.6, 15.4, '画面为 Copernicus 30 米 DEM 叠加 Sentinel-2 影像，垂直夸大 2 倍'],
 ]});
 tl.from('.info', { x: -60, opacity: 0, duration: 0.8, ease: 'power3.out' }, 1.0)
-  .from('#lb-summit', { opacity: 0, duration: 0.6 }, 2.2);
+  .from('#lb-park', { opacity: 0, duration: 0.6 }, 2.2)
+  .from('#lb-steps', { opacity: 0, duration: 0.6 }, 3.2)
+  .from('#lb-summit', { opacity: 0, duration: 0.6 }, 4.2);
 
 finishScene(tl, { render(t) {
-  const k = gsap.parseEase('sine.inOut')(t / DUR);
+  const k = gsap.parseEase('sine.inOut')(Math.min(1, t / tl.__duration));
   const az = THREE.MathUtils.degToRad(215 - 70 * k);     // 从县城一侧（西南）绕到西北，望向东山岭
   const r = 26 - 5 * k, h = 11 - 2 * k;
-  camera.position.set(summit.x + r * Math.cos(az), summit.y + h, summit.z + r * Math.sin(az));
-  camera.lookAt(summit.x, summit.y - 1.5, summit.z);
+  const tgt = park.clone().lerp(summit, 0.35);
+  camera.position.set(tgt.x + r * Math.cos(az), tgt.y + h, tgt.z + r * Math.sin(az));
+  camera.lookAt(tgt.x, tgt.y - 1.5, tgt.z);
   renderer.render(scene, camera);
   place(lbS, summit.clone().setY(summit.y + 0.3));
+  place(lbP, park.clone().setY(park.y + 0.3));
+  place(lbSt, steps.clone().setY(steps.y + 0.2));
   // 指北针：北方向（-z）投影到屏幕的角度
   const a = summit.clone().project(camera), b = summit.clone().add(new THREE.Vector3(0, 0, -5)).project(camera);
   const ang = Math.atan2((b.x - a.x) * 1920, (b.y - a.y) * 1080) * 180 / Math.PI;

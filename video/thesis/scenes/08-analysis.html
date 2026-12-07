@@ -47,32 +47,38 @@
   const area = el('path', { d: `${line}L${x(P.at(-1)[0])},${B}L${x(0)},${B}Z`, fill: 'rgba(95,179,230,.16)' });
   const path = el('path', { d: line, fill: 'none', stroke: '#5fb3e6', 'stroke-width': 3, 'stroke-linejoin': 'round' });
 
-  // 标注：山顶、县城侧低点与高差
-  const S = P[50], W = P[24];
+  // 标注：东山岭高点、县城侧低点
+  const S = P[50], W = P[24], St0 = P[25], St1 = P[33], Mu = P[40];
   const g = el('g', { id: 'ann' });
   const add = (tag, a, t) => { const e = el(tag, a, t); g.appendChild(e); return e; };
   add('line', { x1: x(S[0]), x2: x(S[0]), y1: y(S[1]) - 8, y2: y(S[1]) - 70, stroke: '#fff', 'stroke-width': 2 });
   add('circle', { cx: x(S[0]), cy: y(S[1]), r: 7, fill: '#c9a227', stroke: '#0c1424', 'stroke-width': 2 });
-  add('text', { x: x(S[0]), y: y(S[1]) - 80, fill: '#fff', 'font-size': 24, 'text-anchor': 'middle', 'font-weight': 700 }, '东山岭山顶 316.8 m');
+  add('text', { x: x(S[0]), y: y(S[1]) - 80, fill: '#fff', 'font-size': 24, 'text-anchor': 'middle', 'font-weight': 700 }, '东山岭高点 316.8 m');
   add('circle', { cx: x(W[0]), cy: y(W[1]), r: 6, fill: '#fff' });
   add('text', { x: x(W[0]), y: y(W[1]) + 34, fill: '#fff', 'font-size': 22, 'text-anchor': 'middle' }, '县城一侧 153.5 m');
-  const bx = x(S[0]) - 60;
-  add('line', { x1: x(W[0]) + 12, x2: bx, y1: y(W[1]), y2: y(W[1]), stroke: 'rgba(255,255,255,.4)', 'stroke-dasharray': '6 6' });
-  add('line', { x1: bx, x2: bx, y1: y(W[1]), y2: y(S[1]), stroke: '#c9a227', 'stroke-width': 2 });
-  add('text', { x: bx - 12, y: (y(W[1]) + y(S[1])) / 2 + 8, fill: '#c9a227', 'font-size': 24, 'text-anchor': 'end' }, '高差约 163 m');
+  // 天梯段（OSM way 531687610，step_count=666）与阳明博物馆
+  const g2 = el('g', { id: 'ann2' });
+  const add2 = (tag, a, t) => { const e = el(tag, a, t); g2.appendChild(e); return e; };
+  add2('line', { x1: x(St0[0]), x2: x(St1[0]), y1: y(St0[1]), y2: y(St1[1]), stroke: '#e0533f', 'stroke-width': 7, 'stroke-linecap': 'round' });
+  add2('text', { x: x(St0[0]) - 14, y: y(St0[1]) - 84, fill: '#e0533f', 'font-size': 23, 'text-anchor': 'end', 'font-weight': 700 }, '666 级“天梯”');
+  add2('text', { x: x(St0[0]) - 14, y: y(St0[1]) - 56, fill: '#e0533f', 'font-size': 20, 'text-anchor': 'end' }, '水平约 240 m');
+  add2('text', { x: x(St0[0]) - 14, y: y(St0[1]) - 30, fill: '#e0533f', 'font-size': 20, 'text-anchor': 'end' }, '升高约 90 m');
+  add2('circle', { cx: x(Mu[0]), cy: y(Mu[1]), r: 7, fill: '#3f9a52', stroke: '#0c1424', 'stroke-width': 2 });
+  add2('text', { x: x(Mu[0]) + 14, y: y(Mu[1]) + 30, fill: '#fff', 'font-size': 21, 'text-anchor': 'start' }, '阳明博物馆 252.8 m');
 
   const len = path.getTotalLength();
   path.style.strokeDasharray = len;
 
   const tl = makeScene({ no: '07', name: '空间分析与地形精度', duration: 16, captions: [
     [0.8, 5.4, '空间分析包括顾及坡度的路径导航、可视域分析和地形剖面'],
-    [5.4, 10.4, '从县城一侧到东山岭山顶，高差约 163 米，地形起伏明显'],
+    [5.4, 10.4, '“天梯”一段约 240 米水平距离内，高程上升约 90 米'],
     [10.4, 15.4, '30 米 DEM 难以反映“天梯”等步道的真实坡度，论文将对比三种 DEM 的精度'],
   ]});
   tl.from('.chart', { opacity: 0, y: 30, duration: 0.7 }, 0.6)
     .fromTo(path, { strokeDashoffset: len }, { strokeDashoffset: 0, duration: 3.5, ease: 'power1.inOut' }, 1.2)
     .from(area, { opacity: 0, duration: 1.2 }, 3.5)
     .from('#ann', { opacity: 0, duration: 0.8 }, 5.4)
+    .from('#ann2', { opacity: 0, duration: 0.8 }, 8.0)
     .from('.a', { x: 40, opacity: 0, duration: 0.6, stagger: 0.7, ease: 'power3.out' }, 1.5);
   finishScene(tl);
 </script></body></html>
