@@ -52,11 +52,34 @@ node build.mjs thesis/storyboard-narrated.json   # 输出 out/thesis-proposal-na
 
 ## 阳明公园三维模型（`park/`）
 
-- `prep_park.py`：从 `osm-raw.xml`（OpenStreetMap API 下载）和 Copernicus DEM 生成 `park-data.js`（5 m 网格地形 + 要素）、`park-map.jpg`（要素地图纹理）、`park-sat.jpg`（卫星纹理）。
-- `park3d.js`：Three.js 模型与查看器（地形、666 级台阶、阳明博物馆、王阳明雕像、园路、公园边界、标签、点选属性），交互式 PPT 也用它。
-- `node thesis/park/build_viewer.mjs`：打包脚本、生成单文件查看器 `yangming-park-3d.html`，并在无头浏览器中导出 `yangming-park.glb`。
+### 精细模型（Blender，`park/blender/`）
 
-模型中的假设：OSM 没有建筑高度，建筑统一按 12 m 示意；天梯宽度按 3 m；雕像为底座 + 立柱的示意造型；地形是 30 m DEM 插值到 5 m 再平滑，台阶高差（约 89 m）、坡度（约 20°）都是估算，需要实测核对。
+- `build_park.py`：用 bpy（Blender 4.5 的 Python 模块）从零生成整个场景，输出
+  - `yangming-park-detail.blend`：Blender 文件（纹理已打包，可直接用 Blender 4.x 打开；场景自定义属性里记录了坐标参考、数据来源和假设）
+  - `yangming-park-detail.glb`：同一场景的 glTF（树木用 `EXT_mesh_gpu_instancing` 实例化），网页查看器和交互式 PPT 都加载它
+  - `preview-*.png`：Cycles 渲染预览（加 `--render` 时生成）
+- 运行：`python -m venv bpyenv && bpyenv/bin/pip install bpy==4.5.* numpy pillow`（需 Python 3.11），然后在 `park/blender/` 下 `../../../bpyenv/bin/python build_park.py [--render]`（venv 路径按实际调整）。
+- 坐标：Blender 原点 = 王阳明雕像（114.9402°E 附近，本地坐标 725.5 E / 613.0 N），X 东、Y 北、Z 上，Z = 0 对应海拔 252 m（EGM2008）。
+- 内容与依据：
+
+| 对象 | 依据 |
+|---|---|
+| 地形（2.5 m 网格，贴 Esri 航拍影像） | Copernicus GLO-30 DEM；山顶平台按公园范围整平到 252 m，西坡削坡按天梯剖面重塑成阶地 |
+| 666 级天梯 | 网络资料：666 级、水平投影 213 m、宽 12 m、级高 15 cm（总高差 99.9 m）；影像量得水平 214.4 m、可见 5 处平台 → 建成 6 跑 × 111 级 |
+| 中心广场、环形园路、放射园路、花坛、停车场、坡顶观景长廊 | 在 0.35 m 分辨率 Esri World Imagery 上逐一量测 |
+| 阳明博物馆 | 平面（台基、三座殿堂、连廊、天井）据影像量测；占地约 1500 m²、建筑面积 2973 m² 据网络资料 |
+| 王阳明雕像 | 位置据 OSM 与影像 |
+| 树木（5115 株） | 按影像中的树冠位置自动布设 |
+
+模型中的假设（无公开资料，示意）：博物馆层数（主殿两层、侧殿一层）、檐高、屋顶为灰瓦四坡顶及细部、红柱白墙与门窗；雕像为站姿青铜像、像高约 5 m、面向西；天梯两侧 1.2 m 侧墙；树种与树高。网上照片未能抓取（页面需脚本渲染或拒绝访问），有现场照片可进一步细化博物馆和雕像。
+
+> 注意：旁白版视频与 PPT 第 8 页的“水平约 240 m、升高约 90 m”来自 DEM 剖面（含植被的 DSM，且剖面线与天梯不完全重合），与资料值 213 m / 100 m 不同。
+
+### 网页查看器
+
+- `park3d.js`：Three.js 查看器，加载上面的 GLB（视角切换、标签、点选属性、树木开关、垂直夸张），交互式 PPT 也用它。
+- `node thesis/park/build_viewer.mjs`：打包脚本，并把 GLB 内联成单文件查看器 `yangming-park-3d.html`。
+- `prep_park.py`：从 `osm-raw.xml`（OpenStreetMap）和 Copernicus DEM 生成 `park-data.js` 等，PPT 的二维地图和第一版简易模型（`yangming-park.glb`）用它。
 
 ## 交互式 PPT（`ppt/`）
 
@@ -84,3 +107,5 @@ python prep_terrain.py Copernicus_DSM_COG_10_N24_00_E114_00_DEM.tif   # 需要 n
 - 地形：Copernicus GLO-30 DEM（© DLR e.V. 2010–2014 and © Airbus Defence and Space GmbH 2014–2018，由欧盟 Copernicus 计划提供）
 - 要素：© OpenStreetMap 贡献者，ODbL 许可（`park/osm-raw.xml` 及由它导出的数据同样适用 ODbL）
 - 影像：Sentinel-2 cloudless 2023 by EOX IT Services GmbH，CC BY-NC-SA 4.0（非商业使用，须署名）
+- 精细模型的航拍纹理与量测：Esri World Imagery — Source: Esri, Maxar, Earthstar Geographics, and the GIS User Community（按 Esri 使用条款，仅限非商业学术用途，须保留署名）
+- 天梯、博物馆数据：百度百科“阳明公园”词条及旅游网站资料

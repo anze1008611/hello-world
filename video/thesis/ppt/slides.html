@@ -202,15 +202,15 @@
   <div class="head"><span class="no">01</span><h2>研究区概况 · 阳明公园三维模型</h2></div>
   <div class="facts">
     <div class="fact card" style="--c:var(--navy)"><b>位置</b><span>广东省河源市和平县城东侧 · 东山岭西段<br>阳明博物馆与王阳明雕像位于山脊平台</span></div>
-    <div class="fact card" style="--c:var(--red)"><b>666 级“天梯”</b><span><span class="big" id="f-len">240</span> m 水平 · 升高 <span class="big" id="f-rise">89</span> m<br>平均坡度约 <span id="f-slope">20</span>°（30 m DEM 估算）</span></div>
+    <div class="fact card" style="--c:var(--red)"><b>666 级“天梯”</b><span>水平 <span class="big" id="f-len">213</span> m · 升高 <span class="big" id="f-rise">100</span> m<br>宽 12 m · 平均坡度约 <span id="f-slope">25</span>°（网络资料，影像核对）</span></div>
     <div class="fact card" style="--c:var(--green)"><b>高程</b><span>博物馆广场约 251–255 m · 县城一侧约 155 m<br>东山岭高点 316.8 m（DSM）</span></div>
     <div class="fact card" style="--c:var(--gold)"><b>可交互</b><span>拖动旋转、滚轮缩放；点击天梯、博物馆、雕像、园路查看属性</span></div>
   </div>
   <div class="slot3d" data-slot="area" style="left:680px; top:190px; width:1130px; height:780px;">
-    <div class="v3btns"><button class="chip on" data-v="overview">全景</button><button class="chip" data-v="steps">天梯</button><button class="chip" data-v="museum">博物馆广场</button>
-      <button class="chip" data-tex="sat">卫星影像</button><button class="chip" data-exag>夸张 2×</button></div>
+    <div class="v3btns"><button class="chip on" data-v="overview">全景</button><button class="chip" data-v="steps">天梯</button><button class="chip" data-v="plaza">中心广场</button><button class="chip" data-v="museum">博物馆</button>
+      <button class="chip on" data-trees>树木</button><button class="chip" data-exag>夸张 2×</button></div>
   </div>
-  <div class="src" style="left:680px;bottom:70px">地形：Copernicus GLO-30 DEM（DSM，平滑）· 要素：© OpenStreetMap 贡献者（ODbL）· 建筑高度、天梯宽度、雕像造型为示意</div>
+  <div class="src" style="left:680px;bottom:70px">Blender 精细模型 · 地形 Copernicus DEM · 影像 Esri, Maxar, Earthstar Geographics · © OpenStreetMap · 细部为示意</div>
 </section>
 
 <!-- 3 选题背景 -->
@@ -316,9 +316,9 @@
   </div>
   <div class="stats">
     <div class="stat card"><div class="v">666<small>级</small></div><div class="k">“天梯”台阶数（OSM）</div></div>
-    <div class="stat card"><div class="v" id="st-len">240<small>m</small></div><div class="k">水平长度</div></div>
-    <div class="stat card"><div class="v" id="st-rise">89<small>m</small></div><div class="k">高差（DEM 估算）</div></div>
-    <div class="stat card"><div class="v" id="st-slope">20<small>°</small></div><div class="k">平均坡度</div></div>
+    <div class="stat card"><div class="v" id="st-len">213<small>m</small></div><div class="k">水平长度（资料）</div></div>
+    <div class="stat card"><div class="v" id="st-rise">100<small>m</small></div><div class="k">高差（666 × 15 cm）</div></div>
+    <div class="stat card"><div class="v" id="st-slope">25<small>°</small></div><div class="k">平均坡度</div></div>
   </div>
   <div class="ana">
     <div class="card" style="--c:var(--orange)"><b>顾及坡度的路径导航</b><span>以步道长度与坡度构建通行成本，对比“天梯”直上与缓坡步道</span></div>
@@ -435,7 +435,7 @@
   function ensureViewer(slot) {
     slot.appendChild(host);
     if (!viewer) {
-      viewer = Park3D.createParkViewer(host, { data: window.PARK, textures: { map: ASSET.map, sat: ASSET.sat },
+      viewer = Park3D.createParkViewer(host, { glb: window.PARK_GLB || '../park/blender/yangming-park-detail.glb',
         onSelect: (info) => linkHandlers.forEach((f) => f(info)) });
       $('.loading3d', host)?.remove();
       window.viewer = viewer;
@@ -460,7 +460,7 @@
     info.style.display = 'block';
   });
   $$('[data-v]', areaSlot).forEach((b) => b.onclick = () => { $$('[data-v]', areaSlot).forEach((x) => x.classList.toggle('on', x === b)); viewer.flyTo(b.dataset.v); });
-  $('[data-tex]', areaSlot).onclick = (e) => { const on = e.target.classList.toggle('on'); viewer.setTexture(on ? 'sat' : 'map'); };
+  $('[data-trees]', areaSlot).onclick = (e) => { const on = e.target.classList.toggle('on'); viewer.setTrees(on); };
   $('[data-exag]', areaSlot).onclick = (e) => { const on = e.target.classList.toggle('on'); viewer.setExag(on ? 2 : 1); };
 
   // ---------- 第 5 页：二维地图 ⇄ 三维模型联动 ----------
@@ -475,7 +475,7 @@
       { name: '阳明博物馆', p: cen(museum.pts), view: 'museum', match: '博物馆', dy: -26 },
       { name: '王阳明雕像', p: cen(statue.pts), view: 'museum', match: '雕像' },
       { name: '666 级“天梯”', p: [(sp[0][0] + sp.at(-1)[0]) / 2, (sp[0][1] + sp.at(-1)[1]) / 2], view: 'steps', match: '天梯' },
-      { name: '东山岭公园', p: [pc[0] - 60, pc[1] + 110], view: 'overview', match: '东山岭公园' },
+      { name: '东山岭公园', p: [pc[0] - 60, pc[1] + 110], view: 'overview', match: '东山岭' },
     ];
     const svg = $('#map2d'), vw = 760, vh = vw * 640 / 820;
     svg.setAttribute('viewBox', `${pc[0] - vw / 2} ${H - pc[1] - vh / 2} ${vw} ${vh}`);
@@ -556,8 +556,8 @@
     const ga = svgEl(svg, 'g', { id: 'g-steps' });
     svgEl(ga, 'line', { x1: x(St0[0]), x2: x(St1[0]), y1: y(St0[1]), y2: y(St1[1]), stroke: '#e0533f', 'stroke-width': 7, 'stroke-linecap': 'round' });
     svgEl(ga, 'text', { x: x(St0[0]) - 14, y: y(St0[1]) - 80, fill: '#f2f4f8', 'font-size': 21, 'text-anchor': 'end', 'font-weight': 700 }, '666 级“天梯”');
-    svgEl(ga, 'text', { x: x(St0[0]) - 14, y: y(St0[1]) - 54, fill: '#a9b3c7', 'font-size': 18, 'text-anchor': 'end' }, '水平约 240 m');
-    svgEl(ga, 'text', { x: x(St0[0]) - 14, y: y(St0[1]) - 30, fill: '#a9b3c7', 'font-size': 18, 'text-anchor': 'end' }, '升高约 90 m');
+    svgEl(ga, 'text', { x: x(St0[0]) - 14, y: y(St0[1]) - 54, fill: '#a9b3c7', 'font-size': 18, 'text-anchor': 'end' }, 'DEM 剖面：水平约 240 m');
+    svgEl(ga, 'text', { x: x(St0[0]) - 14, y: y(St0[1]) - 30, fill: '#a9b3c7', 'font-size': 18, 'text-anchor': 'end' }, '升高约 90 m（含植被 DSM）');
     const gp = svgEl(svg, 'g', { id: 'g-poi' });
     svgEl(gp, 'line', { x1: x(S[0]), x2: x(S[0]), y1: y(S[1]) - 9, y2: y(S[1]) - 60, stroke: '#fff', 'stroke-width': 1.5 });
     svgEl(gp, 'circle', { cx: x(S[0]), cy: y(S[1]), r: 7, fill: '#c9a227', stroke: '#152036', 'stroke-width': 2 });

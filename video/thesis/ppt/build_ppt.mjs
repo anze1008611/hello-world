@@ -13,11 +13,12 @@ const read = (f) => readFileSync(join(here, f), 'utf8');
 const uri = (f) => 'data:image/jpeg;base64,' + readFileSync(join(here, f)).toString('base64');
 const inline = (src) => `<script>${src.replace(/<\/script/gi, '<\\/script')}</script>`;
 const assets = { cover: uri('../assets/texture.jpg'), map: uri('../park/park-map.jpg'), sat: uri('../park/park-sat.jpg') };
+const glbUri = 'data:model/gltf-binary;base64,' + readFileSync(join(thesis, 'park/blender/yangming-park-detail.glb')).toString('base64');
 let html = read('slides.html');
 for (const f of ['../assets/terrain.js', '../park/park-data.js', '../park/park3d.bundle.js', 'notes.js']) {
   const tag = `<script src="${f}"></script>`;
   if (!html.includes(tag)) throw new Error('找不到 ' + tag);
-  html = html.replace(tag, () => inline(read(f) + (f === 'notes.js' ? `\nwindow.PPT_ASSETS = ${JSON.stringify(assets)};` : '')));
+  html = html.replace(tag, () => inline(read(f) + (f === 'notes.js' ? `\nwindow.PPT_ASSETS = ${JSON.stringify(assets)};\nwindow.PARK_GLB = ${JSON.stringify(glbUri)};` : '')));
 }
 const out = join(here, 'thesis-proposal-interactive.html');
 writeFileSync(out, html);

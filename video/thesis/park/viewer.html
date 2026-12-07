@@ -32,23 +32,21 @@
   <h1>阳明公园三维模型</h1>
   <div class="sub">广东省河源市和平县 · 东山岭<br>点击模型中的天梯、建筑、雕像、园路查看信息</div>
   <div class="row"><label>视角</label><div class="btns">
-    <button data-view="overview">全景</button><button data-view="steps">666 级天梯</button><button data-view="museum">博物馆广场</button></div></div>
-  <div class="row"><label>地表</label><div class="btns">
-    <button data-tex="map" class="on">要素地图</button><button data-tex="sat">卫星影像</button></div></div>
+    <button data-view="overview">全景</button><button data-view="steps">666 级天梯</button><button data-view="plaza">中心广场</button><button data-view="museum">博物馆</button></div></div>
   <div class="row"><label>垂直夸张 <span id="ev">1.0</span>×</label><input id="exag" type="range" min="1" max="3" step="0.1" value="1"></div>
-  <div class="row"><div class="btns"><button id="lbl" class="on">标签</button><button id="glb">下载 GLB</button></div></div>
+  <div class="row"><div class="btns"><button id="lbl" class="on">标签</button><button id="trees" class="on">树木</button><button id="glb">下载 GLB</button></div></div>
 </div>
 <div id="info" class="panel"><h2></h2><table></table></div>
-<div id="hint" class="panel">左键旋转 · 右键平移 · 滚轮缩放。地形：Copernicus GLO-30 DEM（30 m，DSM，已平滑）；要素：© OpenStreetMap 贡献者（ODbL）；
-影像：Sentinel-2 cloudless 2023 by EOX（CC BY-NC-SA 4.0）。建筑高度、天梯宽度和雕像造型为示意。</div>
-<script src="park-data.js"></script>
+<div id="hint" class="panel">左键旋转 · 右键平移 · 滚轮缩放。模型由 Blender 脚本生成（blender/build_park.py）。地形：Copernicus GLO-30 DEM，平台与削坡按天梯剖面重塑；
+影像与平面量测：Esri World Imagery（Source: Esri, Maxar, Earthstar Geographics, and the GIS User Community）；要素：© OpenStreetMap 贡献者（ODbL）；
+天梯 666 级、宽 12 m、水平 213 m 等数据来自网络资料。博物馆层高与细部、雕像造型、树种为示意。</div>
 <script src="park3d.bundle.js"></script>
 <script>
-  // 构建脚本会把纹理替换成 data URI；直接打开本文件时使用同目录的图片
-  const TEX = window.PARK_TEX || { map: 'park-map.jpg', sat: 'park-sat.jpg' };
+  // 构建脚本会把 GLB 内联为 data URI；直接打开本文件时读取同目录的 GLB（需经本地服务器）
+  const GLB = window.PARK_GLB || 'blender/yangming-park-detail.glb';
   const info = document.getElementById('info');
   const viewer = Park3D.createParkViewer(document.getElementById('view'), {
-    data: window.PARK, textures: TEX,
+    glb: GLB,
     onSelect(d) {
       if (!d) { info.style.display = 'none'; return; }
       info.querySelector('h2').textContent = d.title;
@@ -61,17 +59,15 @@
     document.querySelectorAll(sel).forEach((x) => x.classList.toggle('on', x === b)); fn(b);
   });
   group('[data-view]', (b) => viewer.flyTo(b.dataset.view));
-  group('[data-tex]', (b) => viewer.setTexture(b.dataset.tex));
+  const tr = document.getElementById('trees');
+  tr.onclick = () => { tr.classList.toggle('on'); viewer.setTrees(tr.classList.contains('on')); };
   document.getElementById('exag').oninput = (e) => {
     viewer.setExag(+e.target.value); document.getElementById('ev').textContent = (+e.target.value).toFixed(1);
   };
   const lbl = document.getElementById('lbl');
   lbl.onclick = () => { lbl.classList.toggle('on'); viewer.setLabels(lbl.classList.contains('on')); };
-  document.getElementById('glb').onclick = async () => {
-    const buf = await viewer.exportGLB();
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob([buf], { type: 'model/gltf-binary' }));
-    a.download = 'yangming-park.glb'; a.click();
+  document.getElementById('glb').onclick = () => {
+    const a = document.createElement('a'); a.href = GLB; a.download = 'yangming-park-detail.glb'; a.click();
   };
 </script>
 </body></html>
