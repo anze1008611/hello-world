@@ -51,7 +51,21 @@ export function buildGraph(g) {
     const out = [b]; for (let n = b; n !== a; n = prev[n]) out.push(prev[n]);
     return out.reverse();
   }
-  return { nearest, path, nodes: g.nodes, adj };
+  // 从 a 出发沿车行道的路网距离（Dijkstra），只展开到 maxDist；返回 Map(节点 → 距离)
+  function reach(a, maxDist) {
+    const dist = new Map([[a, 0]]), open = [[0, a]];
+    while (open.length) {
+      const [d, u] = popMin(open);
+      if (d > dist.get(u)) continue;
+      for (const [v, len, drive] of adj[u]) {
+        if (!drive) continue;
+        const nd = d + len;
+        if (nd <= maxDist && nd < (dist.get(v) ?? Infinity)) { dist.set(v, nd); pushHeap(open, [nd, v]); }
+      }
+    }
+    return dist;
+  }
+  return { nearest, path, reach, nodes: g.nodes, adj };
 }
 
 function pushHeap(h, item) { h.push(item); let i = h.length - 1; while (i > 0) { const p = (i - 1) >> 1; if (h[p][0] <= h[i][0]) break; [h[p], h[i]] = [h[i], h[p]]; i = p; } }

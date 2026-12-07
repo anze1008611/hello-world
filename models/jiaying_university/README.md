@@ -8,6 +8,7 @@
 | `blender/jiaying-campus.blend` | Blender 工程（Blender 4.5 可打开，纹理已打包；场景自定义属性记录地理参考、数据来源和假设） |
 | `blender/jiaying-campus.glb` | 同一场景的 glTF（楼宇属性在 extras 中，树木用 `EXT_mesh_gpu_instancing` 实例化） |
 | `blender/preview-*.png` | Cycles 渲染预览：全景、西北鸟瞰、田家炳图书馆、钟楼、宪梓体育馆、田径场 |
+| `jiaying-campus-game.html` | **校园游戏《嘉园飞驰》**（单文件，双击打开；说明见 [`game/README.md`](game/README.md)） |
 | `heights.csv` | 建筑高度表：每栋楼的层数、高度、来源（osm / 估算 / 手调）和依据 |
 
 ## 模型内容

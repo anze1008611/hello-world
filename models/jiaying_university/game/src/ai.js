@@ -33,13 +33,23 @@ export function createDriverAI(graph, collider, opts = {}) {
     // 卡住检测
     if (ai.reverse > 0) {
       ai.reverse -= dt;
-      return { throttle: -1, steer: -Math.sign(err) || 1, handbrake: false };
+      return { throttle: -1, steer: ai.revSteer, handbrake: false };
     }
     if (Math.abs(sp) < 0.6) ai.stuck += dt; else ai.stuck = 0;
-    if (ai.stuck > 1.4) { ai.stuck = 0; ai.reverse = 1.1; ai.replan = 0; }
+    // 卡住：随机时长、随机方向倒车，避免两辆 AI 车同步顶牛
+    if (ai.stuck > 1.2 + Math.random() * 0.6) {
+      ai.stuck = 0; ai.reverse = 0.7 + Math.random() * 1.0; ai.replan = 0;
+      ai.revSteer = Math.random() < 0.7 ? -(Math.sign(err) || 1) : (Math.sign(err) || 1);
+    }
     const sharp = Math.abs(err) > 1.2;
-    const lim = Math.min(ai.maxSpeed, sharp ? 6 : Math.abs(err) > 0.5 ? 11 : 99);
-    return { throttle: sp > lim ? -0.6 : 1, steer: clamp(err * 2.2, -1, 1), handbrake: false };
+    let lim = Math.min(ai.maxSpeed, sharp ? 6 : Math.abs(err) > 0.5 ? 11 : 99);
+    if (direct && opts.arrive) {
+      // 靠近目标时减速，停在身旁（不然会绕着目标打转）
+      const d = Math.hypot(target.x - v.x, target.y - v.y) - v.spec.len / 2;
+      lim = Math.min(lim, Math.max(0, (d - 1.5) * 1.1));
+      if (d < 2.5) return { throttle: sp > 0.3 ? -1 : sp < -0.3 ? 1 : 0, steer: 0, handbrake: true };
+    }
+    return { throttle: sp > lim + 0.3 ? -0.8 : lim < 0.3 ? 0 : 1, steer: clamp(err * 2.2, -1, 1), handbrake: false };
   };
   return ai;
 }

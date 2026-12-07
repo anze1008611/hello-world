@@ -115,7 +115,10 @@ test('星级：加星封顶、被抓、甩脱、违规', () => {
   for (let t = 0; t < 0.3; t += 0.1) ev = ev.concat(w.update(0.1, { seen: true, playerSpeed: 0, nearestPatrol: 3 }));
   assert.ok(ev.some((e) => e.type === 'busted')); assert.equal(w.stars, 0);
   const u = createWanted(); u.add(2, 'x'); const all = [];
-  for (let t = 0; t < 20.05; t += 0.05) all.push(...u.update(0.05, { seen: false, playerSpeed: 10, nearestPatrol: 200 }));
+  for (let t = 0; t < 21.9; t += 0.05) all.push(...u.update(0.05, { seen: false, playerSpeed: 10, nearestPatrol: 200 }));
+  assert.equal(u.stars, 2, '加星后 12 秒宽限期内保安知道你在哪，不会降星');
+  for (let t = 0; t < 10.2; t += 0.05) all.push(...u.update(0.05, { seen: false, playerSpeed: 10, nearestPatrol: 200 }));
+  for (let t = 0; t < 10.2; t += 0.05) all.push(...u.update(0.05, { seen: false, playerSpeed: 10, nearestPatrol: 200 }));
   assert.deepEqual(all.map((e) => e.type), ['drop', 'cleared']); assert.equal(u.stars, 0);
   const o = createWanted(); let got = [];
   for (let t = 0; t < 3.05; t += 0.05) got.push(...o.update(0.05, { driving: true, offroad: true, playerSpeed: 5, nearestPatrol: 999, seen: true }));
@@ -146,4 +149,15 @@ test('AI：巡逻车能沿路网从校门开到东区食堂', () => {
     if (Math.hypot(v.x - dst[0], v.y - dst[1]) < 12) break;
   }
   assert.ok(t < 150, `150 秒内没开到，停在 (${v.x.toFixed(0)}, ${v.y.toFixed(0)})`);
+});
+
+test('路网：reach 返回的距离不超过上限且与 A* 一致', () => {
+  const a = graph.nearest(138, 161), R = graph.reach(a, 280);
+  assert.ok(R.size > 5);
+  for (const [n, d] of [...R].slice(0, 30)) {
+    assert.ok(d <= 280);
+    const p = graph.path(a, n); let L = 0;
+    for (let i = 1; i < p.length; i++) L += Math.hypot(graph.nodes[p[i]][0] - graph.nodes[p[i - 1]][0], graph.nodes[p[i]][1] - graph.nodes[p[i - 1]][1]);
+    assert.ok(Math.abs(L - d) < 1, `节点 ${n}：A* ${L.toFixed(1)} vs reach ${d.toFixed(1)}`);
+  }
 });

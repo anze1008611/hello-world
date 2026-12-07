@@ -128,3 +128,17 @@ export function createCollider(world, circles = []) {
     onPitch: (x, y) => { const p = inAny(pitches, x, y); return p ? p.it : null; },
   };
 }
+
+// 点是否在车行道路面上（用于剔除长在路中间的树的碰撞体）
+export function onDriveRoad(world, x, y, pad = 0.3) {
+  for (const r of world.roads) {
+    if (!r.drive) continue;
+    for (let k = 0; k + 1 < r.pts.length; k++) {
+      const [ax, ay] = r.pts[k], [bx, by] = r.pts[k + 1];
+      if (x < Math.min(ax, bx) - 12 || x > Math.max(ax, bx) + 12 || y < Math.min(ay, by) - 12 || y > Math.max(ay, by) + 12) continue;
+      const [qx, qy] = closestOnSeg(x, y, ax, ay, bx, by);
+      if (Math.hypot(qx - x, qy - y) < r.width / 2 + pad) return true;
+    }
+  }
+  return false;
+}

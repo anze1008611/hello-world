@@ -2,7 +2,7 @@
 import { angDiff } from './geom.js';
 
 export const MISSIONS = [
-  { id: 'm1', title: '报到第一天', reward: 200, start: { place: '校门', spawn: 'car' },
+  { id: 'm1', title: '报到第一天', reward: 200, start: { place: '校门', spawn: 'car', spawnAt: '中2' },
     intro: '欢迎来到嘉应学院！先步行去中区宿舍放行李，再开车去东区食堂吃第一顿饭。',
     steps: [
       { type: 'goto', place: '中2', mode: 'foot', radius: 10, text: '步行到中区宿舍「中2」' },
@@ -26,13 +26,13 @@ export const MISSIONS = [
       ({ type: 'photo', place: p, range: 75, text: `给「${p}」拍照` })) },
   { id: 'm5', title: '环校竞速', reward: 500, start: { place: '校门', spawn: 'car' },
     intro: '车协的环校赛：依次通过检查点，比两位对手先到终点。',
-    steps: [{ type: 'race', route: ['中2', '东区食堂', '宪梓体育馆', '南1', '校门'], radius: 14, rivals: 2, text: '通过检查点' }] },
-  { id: 'm6', title: '迎新接站', reward: 600, damageLimit: 0.5, start: { place: '校门', spawn: 'shuttle' },
-    intro: '新生到了！开校园观光车把校门口的三位新生送到中区宿舍。车损不能超过一半。',
+    steps: [{ type: 'race', route: ['中2', '东区食堂', '李小平教育大楼', '宪梓体育馆', '校门'], radius: 14, rivals: 2, text: '通过检查点' }] },
+  { id: 'm6', title: '迎新接站', reward: 600, damageLimit: 0.5, start: { place: '田家炳图书馆', spawn: 'shuttle' },
+    intro: '新生到了！开校园观光车去校门口接三位新生，把他们送到南区宿舍「南3」。车损不能超过一半。',
     steps: [
       { type: 'enter', vehicle: 'shuttle', text: '坐上「校园观光车」' },
-      { type: 'goto', place: '校门', mode: 'vehicle', radius: 14, npc: 3, text: '在「校门」接上三位新生' },
-      { type: 'goto', place: '中2', mode: 'vehicle', radius: 14, text: '把新生送到「中2」' },
+      { type: 'goto', place: '校门', mode: 'vehicle', radius: 14, npc: 3, text: '去「校门」接三位新生' },
+      { type: 'goto', place: '南3', mode: 'vehicle', radius: 14, text: '把新生送到「南3」' },
     ] },
 ];
 
