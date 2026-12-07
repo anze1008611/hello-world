@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<title>Title Intro</title>
+<!--
+  标题片头场景。约定（渲染器依赖）：
+    window.__duration  —— 视频时长（秒）
+    window.__seek(t)   —— 把画面跳到第 t 秒
+  文字可通过 URL 参数修改：?title=...&subtitle=...&tag=...
+-->
+<style>
+  html, body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; }
+  body {
+    background: #0b0d17;
+    font-family: "WenQuanYi Zen Hei", "PingFang SC", "Microsoft YaHei", sans-serif;
+    color: #f4f4f8;
+  }
+  .stage { position: relative; width: 100%; height: 100%; }
+  .glow {
+    position: absolute; width: 1400px; height: 1400px; border-radius: 50%;
+    left: 260px; top: -160px;
+    background: radial-gradient(circle, rgba(99,102,241,.45) 0%, rgba(99,102,241,0) 60%);
+  }
+  .grid {
+    position: absolute; inset: 0;
+    background-image:
+      linear-gradient(rgba(255,255,255,.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,.05) 1px, transparent 1px);
+    background-size: 80px 80px;
+  }
+  .logo {
+    position: absolute; left: 50%; top: 250px; width: 140px; height: 140px;
+    margin-left: -70px;
+  }
+  .logo .sq {
+    position: absolute; width: 60px; height: 60px; border-radius: 14px;
+  }
+  .sq.a { left: 0;   top: 0;   background: #6366f1; }
+  .sq.b { left: 80px; top: 0;  background: #22d3ee; }
+  .sq.c { left: 0;   top: 80px; background: #f472b6; }
+  .sq.d { left: 80px; top: 80px; background: #facc15; }
+  .titlebox { position: absolute; left: 0; right: 0; top: 450px; text-align: center; }
+  .title { font-size: 150px; font-weight: 700; letter-spacing: 6px; line-height: 1.1; }
+  .title .ch { display: inline-block; }
+  .bar {
+    width: 520px; height: 8px; margin: 36px auto 30px; border-radius: 4px;
+    background: linear-gradient(90deg, #6366f1, #22d3ee, #f472b6);
+    transform-origin: left center;
+  }
+  .subtitle { font-size: 52px; color: #b8bdd6; letter-spacing: 4px; }
+  .tag {
+    position: absolute; right: 80px; bottom: 70px; font-size: 30px;
+    color: #8088a8; letter-spacing: 3px;
+  }
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="grid"></div>
+  <div class="glow"></div>
+  <div class="logo">
+    <div class="sq a"></div><div class="sq b"></div>
+    <div class="sq c"></div><div class="sq d"></div>
+  </div>
+  <div class="titlebox">
+    <div class="title" id="title"></div>
+    <div class="bar"></div>
+    <div class="subtitle" id="subtitle"></div>
+  </div>
+  <div class="tag" id="tag"></div>
+</div>
+
+<script src="../node_modules/gsap/dist/gsap.min.js"></script>
+<script>
+  const q = new URLSearchParams(location.search);
+  const TITLE = q.get('title') || '代码即视频';
+  const SUBTITLE = q.get('subtitle') || 'GSAP · Playwright · FFmpeg';
+  const TAG = q.get('tag') || 'hello-world / video';
+
+  // 标题逐字拆分，方便逐字动画
+  const titleEl = document.getElementById('title');
+  for (const c of TITLE) {
+    const s = document.createElement('span');
+    s.className = 'ch';
+    s.textContent = c === ' ' ? ' ' : c;
+    titleEl.appendChild(s);
+  }
+  document.getElementById('subtitle').textContent = SUBTITLE;
+  document.getElementById('tag').textContent = TAG;
+
+  const tl = gsap.timeline({ paused: true });
+
+  // 0–1.2s 背景：网格、光晕淡入
+  tl.from('.grid', { opacity: 0, duration: 1.2, ease: 'power1.out' }, 0)
+    .from('.glow', { scale: 0.4, opacity: 0, duration: 2, ease: 'power2.out' }, 0)
+  // 0.4–1.6s logo 四个方块依次弹入并旋转
+    .from('.logo .sq', {
+      scale: 0, rotation: -180, duration: 0.8, ease: 'back.out(2)',
+      stagger: 0.12
+    }, 0.4)
+  // 1.4s 起标题逐字从下方飞入
+    .from('.title .ch', {
+      y: 140, opacity: 0, rotationX: -90, duration: 0.7,
+      ease: 'power3.out', stagger: 0.07
+    }, 1.4)
+  // 彩条从左到右展开
+    .from('.bar', { scaleX: 0, duration: 0.9, ease: 'power2.inOut' }, 2.3)
+  // 副标题、角标淡入
+    .from('.subtitle', { y: 30, opacity: 0, duration: 0.8, ease: 'power2.out' }, 2.8)
+    .from('.tag', { opacity: 0, x: 40, duration: 0.8, ease: 'power2.out' }, 3.3)
+  // 停留期间 logo 轻微呼吸、光晕漂移
+    .to('.logo', { rotation: 90, duration: 3, ease: 'power1.inOut' }, 3.8)
+    .to('.glow', { x: 120, y: 60, duration: 4, ease: 'sine.inOut' }, 3)
+  // 7–8s 整体淡出
+    .to('.stage', { opacity: 0, scale: 1.05, duration: 1, ease: 'power2.in' }, 7);
+
+  window.__duration = 8;
+  window.__seek = (t) => { tl.seek(t, false); };
+  window.__seek(0);
+
+  // 在浏览器直接打开时自动播放预览（渲染器会带上 ?render=1）
+  if (!q.has('render')) tl.play();
+</script>
+</body>
+</html>

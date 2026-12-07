@@ -1,0 +1,12 @@
+{
+  "name": "video-pipeline",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "render": "node render.mjs scenes/title.html out/title.mp4",
+    "preview": "npx --yes serve -l 3000 ."
+  },
+  "dependencies": {
+    "gsap": "^3.12.5"
+  }
+}
