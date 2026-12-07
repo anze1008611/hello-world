@@ -6,8 +6,9 @@
 |---|---|---|
 | 汇报视频（字幕 + 音乐） | `out/thesis-proposal.mp4` | 约 2.5 分钟，1920×1080 |
 | 旁白版视频 | `out/thesis-proposal-narrated.mp4` | 约 4.5 分钟，AI 旁白 + 逐句字幕 + 背景音乐 |
-| 阳明公园三维模型 | `park/yangming-park-3d.html`、`park/yangming-park.glb` | 单文件网页查看器（双击打开）；GLB 可导入 Blender / Cesium |
-| 交互式 PPT | `ppt/thesis-proposal-interactive.html` | 单文件，双击打开；含三维模型、二三维联动演示、可悬停的剖面图 |
+| 阳明公园精细三维模型 | `park/blender/yangming-park-detail.blend`、`park/blender/yangming-park-detail.glb` | Blender 文件（纹理已打包）和 GLB；由 `park/blender/build_park.py` 生成，预览图 `park/blender/preview-*.png` |
+| 三维模型网页查看器 | `park/yangming-park-3d.html` | 单文件（双击打开），加载上面的精细模型；可切换视角、点选查看属性 |
+| 交互式 PPT | `ppt/thesis-proposal-interactive.html` | 单文件，双击打开；含精细三维模型、二三维联动演示、可悬停的剖面图 |
 
 `out/` 不入库，按下面的命令重新生成。
 

@@ -2,6 +2,8 @@
 
 用 HTML 写画面，GSAP 控制时间轴，Playwright 逐帧截图，FFmpeg 编码成 MP4。
 
+用这套流程做的毕业论文开题汇报（视频、旁白版、阳明公园三维模型、交互式 PPT）见 [`thesis/`](thesis/README.md)。
+
 ## 快速开始
 
 ```bash
