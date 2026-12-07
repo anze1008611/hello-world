@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="zh"><head><meta charset="utf-8"><title>二三维一体化机制</title>
+<link rel="stylesheet" href="common.css">
+<style>
+  .goal { position: absolute; left: 110px; right: 110px; top: 180px; font-size: 32px; line-height: 1.7; color: var(--text-2); }
+  .goal b { color: var(--text); }
+  .views { position: absolute; left: 110px; top: 330px; width: 760px; height: 560px; }
+  .view { position: absolute; top: 0; width: 360px; height: 470px; overflow: hidden; }
+  .v2d { left: 0; background:
+           linear-gradient(rgba(255,255,255,.07) 1px, transparent 1px) 0 0/40px 40px,
+           linear-gradient(90deg, rgba(255,255,255,.07) 1px, transparent 1px) 0 0/40px 40px, #13223b; }
+  .v3d { left: 400px; background: linear-gradient(#1b2b4a, #0f1a2e); perspective: 600px; }
+  .plane { position: absolute; left: -60px; right: -60px; bottom: -40px; height: 380px; transform: rotateX(60deg);
+           transform-origin: bottom; background:
+             linear-gradient(rgba(255,255,255,.12) 1px, transparent 1px) 0 0/40px 40px,
+             linear-gradient(90deg, rgba(255,255,255,.12) 1px, transparent 1px) 0 0/40px 40px, #1d3a2a; }
+  .vt { position: absolute; left: 16px; top: 12px; font-size: 22px; color: var(--text-2); z-index: 2; }
+  .pin { position: absolute; width: 26px; height: 26px; margin: -13px 0 0 -13px; border-radius: 50%;
+         background: var(--gold); box-shadow: 0 0 0 0 rgba(201,162,39,.6); }
+  .ring { position: absolute; width: 26px; height: 26px; margin: -13px 0 0 -13px; border-radius: 50%; border: 3px solid var(--gold); }
+  .sync { position: absolute; left: 0; width: 760px; top: 500px; text-align: center; font-size: 26px; color: var(--accent); }
+  .cards { position: absolute; left: 960px; right: 110px; top: 330px; display: grid; grid-template-columns: 1fr 1fr; gap: 26px; }
+  .m { padding: 26px 30px; height: 215px; box-sizing: border-box; border-top: 6px solid var(--c); }
+  .m b { font-size: 36px; display: block; margin-bottom: 14px; }
+  .m span { font-size: 24px; color: var(--text-2); line-height: 1.6; }
+</style></head>
+<body><div class="stage">
+  <div class="goal">研究目标：基于开源技术栈，实现面向游客与管理者的二三维一体化 WebGIS 原型系统，<br><b>二维与三维共用一套数据和服务，两种视图可同步、可联动。</b></div>
+  <div class="views">
+    <div class="view v2d card"><div class="vt">二维视图 · OpenLayers</div><div class="pin" id="p2"></div><div class="ring" id="r2"></div></div>
+    <div class="view v3d card"><div class="vt">三维视图 · CesiumJS</div><div class="plane"></div><div class="pin" id="p3"></div><div class="ring" id="r3"></div></div>
+    <div class="sync">⇄ 相机同步 · 选中联动</div>
+  </div>
+  <div class="cards">
+    <div class="m card" style="--c:var(--navy)"><b>统一数据</b><span>二维要素与三维模型用同一编号关联，共用 PostGIS 与 GeoServer</span></div>
+    <div class="m card" style="--c:var(--green)"><b>统一坐标</b><span>WGS84 / CGCS2000 地理坐标，二维以 Web 墨卡托显示</span></div>
+    <div class="m card" style="--c:var(--orange)"><b>视图同步</b><span>地图中心、分辨率与三维相机位置、高度相互换算</span></div>
+    <div class="m card" style="--c:var(--purple)"><b>交互联动</b><span>一侧选中要素，另一侧高亮并飞行定位；Pinia 统一管理状态</span></div>
+  </div>
+</div>
+<script src="../../node_modules/gsap/dist/gsap.min.js"></script>
+<script src="common.js"></script>
+<script>
+  const tl = makeScene({ no: '04', name: '研究目标与一体化机制', duration: 16, captions: [
+    [0.8, 5.4, '本课题围绕统一数据、统一坐标、视图同步、交互联动四个方面展开'],
+    [5.4, 10.4, '二维与三维共用一套数据库和服务，坐标统一为 WGS84 / CGCS2000'],
+    [10.4, 15.4, '两种视图相机同步，在一侧选中要素时，另一侧同步高亮并定位'],
+  ]});
+  // 两个视图中的“要素”沿同一路径移动，表示相机与选中状态同步
+  const path2 = [[80, 380], [150, 250], [250, 210], [290, 120]];
+  const path3 = [[100, 420], [170, 340], [250, 320], [280, 270]];
+  const set = (id, p) => gsap.set(id, { left: p[0], top: p[1] });
+  set('#p2', path2[0]); set('#r2', path2[0]); set('#p3', path3[0]); set('#r3', path3[0]);
+  tl.from('.goal', { opacity: 0, y: 20, duration: 0.8 }, 0.6)
+    .from('.view', { opacity: 0, y: 40, duration: 0.7, stagger: 0.3, ease: 'power3.out' }, 1.2)
+    .from('.sync', { opacity: 0, duration: 0.6 }, 2.2)
+    .from('.m', { opacity: 0, y: 30, duration: 0.6, stagger: 1.2, ease: 'power3.out' }, 2.6);
+  for (let i = 1; i < path2.length; i++) {
+    const at = 3 + i * 2.6;
+    tl.to('#p2, #r2', { left: path2[i][0], top: path2[i][1], duration: 1.4, ease: 'power2.inOut' }, at)
+      .to('#p3, #r3', { left: path3[i][0], top: path3[i][1], duration: 1.4, ease: 'power2.inOut' }, at)
+      .fromTo('#r2, #r3', { scale: 1, opacity: 1 }, { scale: 3, opacity: 0, duration: 0.9 }, at + 1.4);
+  }
+  finishScene(tl);
+</script></body></html>

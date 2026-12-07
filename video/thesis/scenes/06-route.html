@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="zh"><head><meta charset="utf-8"><title>技术路线</title>
+<link rel="stylesheet" href="common.css">
+<style>
+  .grid { position: absolute; left: 110px; right: 110px; top: 175px; }
+  .stage-row { display: flex; gap: 22px; margin-bottom: 18px; align-items: stretch; }
+  .tag { width: 210px; flex: none; display: flex; align-items: center; justify-content: center;
+         font-size: 32px; font-weight: 700; border-radius: 12px; background: var(--c); letter-spacing: 3px; }
+  .step { flex: 1; padding: 16px 20px; text-align: center; border-top: 4px solid var(--c); }
+  .step b { display: block; font-size: 27px; margin-bottom: 6px; }
+  .step span { font-size: 21px; color: var(--text-2); }
+  .out { margin-left: 232px; padding: 18px; text-align: center; font-size: 28px; border: 2px solid var(--accent); }
+</style></head>
+<body><div class="stage"><div class="grid">
+  <div class="stage-row" style="--c:#2e4a7a"><div class="tag">需求分析</div>
+    <div class="step card"><b>文献调研</b><span>WebGIS / 三维 GIS / 智慧公园</span></div>
+    <div class="step card"><b>用户需求调研</b><span>游客 · 公园管理者</span></div>
+    <div class="step card"><b>技术选型</b><span>Vue3 + OpenLayers + Cesium</span></div></div>
+  <div class="stage-row" style="--c:#b5651d"><div class="tag">数据准备</div>
+    <div class="step card"><b>二维数据</b><span>影像矢量化 · 实地调查</span></div>
+    <div class="step card"><b>三维数据</b><span>亭台门楼建模 → 3D Tiles</span></div>
+    <div class="step card"><b>地形与底图</b><span>DEM / 无人机 DSM · 天地图</span></div></div>
+  <div class="stage-row" style="--c:#2e7d32"><div class="tag">系统设计</div>
+    <div class="step card"><b>总体架构</b><span>数据 · 服务 · 表现三层</span></div>
+    <div class="step card"><b>数据库设计</b><span>PostGIS + pgRouting</span></div>
+    <div class="step card"><b>一体化机制</b><span>数据 · 坐标 · 视图 · 交互</span></div></div>
+  <div class="stage-row" style="--c:#6a1b9a"><div class="tag">系统实现</div>
+    <div class="step card"><b>二维模块</b><span>浏览 · 查询 · 量测 · 坡度导航</span></div>
+    <div class="step card"><b>三维模块</b><span>地形 · 漫游 · 可视域 · 剖面</span></div>
+    <div class="step card"><b>二三维联动</b><span>分屏同步 · 选中联动</span></div></div>
+  <div class="stage-row" style="--c:#9c7c00"><div class="tag">测试评价</div>
+    <div class="step card"><b>功能测试</b><span>测试用例</span></div>
+    <div class="step card"><b>性能与精度</b><span>加载时间 · FPS · 地形精度对比</span></div>
+    <div class="step card"><b>可用性评价</b><span>SUS 问卷（≥ 20 人）</span></div></div>
+  <div class="out card">成果：阳明公园二三维一体化 WebGIS 原型系统 · 公园二三维数据集 · 毕业论文</div>
+</div></div>
+<script src="../../node_modules/gsap/dist/gsap.min.js"></script>
+<script src="common.js"></script>
+<script>
+  const tl = makeScene({ no: '05', name: '技术路线', duration: 16, captions: [
+    [0.8, 5.6, '技术路线分为需求分析、数据准备、系统设计、系统实现和测试评价五个阶段'],
+    [5.6, 10.6, '数据准备包括影像矢量化、实地调查、三维建模和地形切片'],
+    [10.6, 15.4, '最终成果为可运行的原型系统、公园二三维数据集和毕业论文'],
+  ]});
+  document.querySelectorAll('.stage-row').forEach((r, i) => {
+    const at = 1.0 + i * 1.9;
+    tl.from(r.querySelector('.tag'), { x: -40, opacity: 0, duration: 0.5, ease: 'power3.out' }, at)
+      .from(r.querySelectorAll('.step'), { y: 20, opacity: 0, duration: 0.5, stagger: 0.2, ease: 'power2.out' }, at + 0.3);
+  });
+  tl.from('.out', { scale: 0.9, opacity: 0, duration: 0.8, ease: 'back.out(1.6)' }, 10.8);
+  finishScene(tl);
+</script></body></html>

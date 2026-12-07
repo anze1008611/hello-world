@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="zh"><head><meta charset="utf-8"><title>预期成果</title>
+<link rel="stylesheet" href="common.css">
+<style>
+  .list { position: absolute; left: 110px; top: 200px; width: 1000px; }
+  .o { display: flex; gap: 26px; align-items: center; padding: 22px 28px; margin-bottom: 18px; }
+  .o .n { width: 56px; height: 56px; flex: none; border-radius: 50%; background: var(--c); display: flex;
+          align-items: center; justify-content: center; font-size: 28px; font-weight: 700; }
+  .o b { font-size: 30px; display: block; }
+  .o span { font-size: 22px; color: var(--text-2); }
+  .thanks { position: absolute; left: 1200px; right: 110px; top: 320px; text-align: center; }
+  .thanks .big { font-size: 110px; font-weight: 700; letter-spacing: 12px; }
+  .thanks .rule { width: 420px; height: 6px; margin: 30px auto; border-radius: 3px; transform-origin: center;
+                  background: linear-gradient(90deg, var(--navy), var(--green), var(--orange), var(--purple), var(--gold)); }
+  .thanks .small { font-size: 36px; color: var(--text-2); letter-spacing: 4px; }
+</style></head>
+<body><div class="stage">
+  <div class="list">
+    <div class="o card"><div class="n" style="--c:#2e4a7a">1</div><div><b>原型系统</b><span>阳明公园二三维一体化 WebGIS（源代码、部署说明、演示视频）</span></div></div>
+    <div class="o card"><div class="n" style="--c:#b5651d">2</div><div><b>二三维数据集</b><span>步道网络、景点与设施 POI、地形切片与 3D Tiles 模型</span></div></div>
+    <div class="o card"><div class="n" style="--c:#2e7d32">3</div><div><b>测试评价报告</b><span>功能、性能与可用性测试；不同精度地形的定量对比</span></div></div>
+    <div class="o card"><div class="n" style="--c:#6a1b9a">4</div><div><b>毕业论文</b><span>约 1.5 万字</span></div></div>
+    <div class="o card"><div class="n" style="--c:#9c7c00">5</div><div><b>延伸成果</b><span>视完成情况申请软件著作权或整理小论文</span></div></div>
+  </div>
+  <div class="thanks"><div class="big">谢谢</div><div class="rule"></div><div class="small">敬请各位老师批评指正</div></div>
+</div>
+<script src="../../node_modules/gsap/dist/gsap.min.js"></script>
+<script src="common.js"></script>
+<script>
+  const tl = makeScene({ no: '09', name: '预期成果', duration: 14, captions: [
+    [0.8, 6.4, '预期成果包括原型系统、公园二三维数据集、测试评价报告和毕业论文'],
+    [7.2, 13.2, '汇报完毕，谢谢各位老师，敬请批评指正'],
+  ]});
+  tl.from('.o', { x: -40, opacity: 0, duration: 0.6, stagger: 0.8, ease: 'power3.out' }, 0.9)
+    .from('.thanks .big', { scale: 0.8, opacity: 0, duration: 0.9, ease: 'back.out(1.8)' }, 7.0)
+    .from('.thanks .rule', { scaleX: 0, duration: 0.8, ease: 'power2.inOut' }, 7.6)
+    .from('.thanks .small', { opacity: 0, y: 20, duration: 0.7 }, 8.2);
+  finishScene(tl);
+</script></body></html>

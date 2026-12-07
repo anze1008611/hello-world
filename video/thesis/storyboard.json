@@ -1,0 +1,17 @@
+{
+  "fps": 30,
+  "output": "out/thesis-proposal.mp4",
+  "audio": "out/thesis-music.wav",
+  "scenes": [
+    { "file": "thesis/scenes/01-cover.html" },
+    { "file": "thesis/scenes/02-terrain.html" },
+    { "file": "thesis/scenes/03-background.html" },
+    { "file": "thesis/scenes/04-status.html" },
+    { "file": "thesis/scenes/05-mechanism.html" },
+    { "file": "thesis/scenes/06-route.html" },
+    { "file": "thesis/scenes/07-architecture.html" },
+    { "file": "thesis/scenes/08-analysis.html" },
+    { "file": "thesis/scenes/09-plan.html" },
+    { "file": "thesis/scenes/10-outcome.html" }
+  ]
+}

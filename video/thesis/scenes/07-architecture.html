@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="zh"><head><meta charset="utf-8"><title>系统架构</title>
+<link rel="stylesheet" href="common.css">
+<style>
+  .arch { position: absolute; left: 110px; right: 110px; top: 180px; }
+  .layer { display: flex; gap: 22px; margin-bottom: 26px; }
+  .tag { width: 210px; flex: none; display: flex; align-items: center; justify-content: center;
+         font-size: 34px; font-weight: 700; border-radius: 12px; background: var(--c); letter-spacing: 3px; }
+  .box { flex: 1; height: 150px; display: flex; flex-direction: column; justify-content: center; text-align: center;
+         border-top: 5px solid var(--c); }
+  .box b { font-size: 30px; margin-bottom: 8px; }
+  .box span { font-size: 23px; color: var(--text-2); }
+  .prod { flex: 1; height: 120px; display: flex; align-items: center; justify-content: center; font-size: 24px;
+          color: var(--text-2); text-align: center; line-height: 1.6; border: 2px dashed rgba(255,255,255,.2); border-radius: 14px; }
+</style></head>
+<body><div class="stage"><div class="arch">
+  <div class="layer" id="L3" style="--c:#2e4a7a"><div class="tag">表现层</div>
+    <div class="box card"><b>二维视图</b><span>OpenLayers</span></div>
+    <div class="box card"><b>三维视图</b><span>CesiumJS</span></div>
+    <div class="box card"><b>界面与状态</b><span>Vue3 · Element Plus · Pinia</span></div>
+    <div class="box card"><b>统计图表</b><span>ECharts</span></div></div>
+  <div class="layer" id="L2" style="--c:#2e7d32"><div class="tag">服务层</div>
+    <div class="box card"><b>地图服务</b><span>GeoServer WMS / WFS / WMTS</span></div>
+    <div class="box card"><b>业务接口</b><span>FastAPI 查询 · 搜索 · 管理</span></div>
+    <div class="box card"><b>路径分析</b><span>pgRouting（坡度加权）</span></div>
+    <div class="box card"><b>静态资源</b><span>Nginx · 3D Tiles · 地形切片</span></div></div>
+  <div class="layer" id="L1" style="--c:#b5651d"><div class="tag">数据层</div>
+    <div class="box card"><b>空间数据库</b><span>PostgreSQL + PostGIS</span></div>
+    <div class="box card"><b>三维模型</b><span>3D Tiles（glTF）</span></div>
+    <div class="box card"><b>地形数据</b><span>quantized-mesh</span></div>
+    <div class="box card"><b>在线底图</b><span>天地图 WMTS</span></div></div>
+  <div class="layer" id="L0" style="--c:#555"><div class="tag">数据生产</div>
+    <div class="prod">QGIS / Blender / Python：影像矢量化 → 属性采集 → 拓扑检查 → 入库<br>建筑建模 → glTF → 3D Tiles 切片；DEM / DSM → 地形切片</div></div>
+</div></div>
+<script src="../../node_modules/gsap/dist/gsap.min.js"></script>
+<script src="common.js"></script>
+<script>
+  const tl = makeScene({ no: '06', name: '系统总体架构', duration: 14, captions: [
+    [0.8, 5.0, '系统采用数据层、服务层、表现层三层架构'],
+    [5.0, 9.4, 'PostGIS 存储空间数据，GeoServer 发布地图服务，pgRouting 做坡度路径分析'],
+    [9.4, 13.4, '前端用 Vue3 组织界面，OpenLayers 负责二维，CesiumJS 负责三维'],
+  ]});
+  // 自下而上逐层搭建
+  ['#L0', '#L1', '#L2', '#L3'].forEach((id, i) => {
+    const at = 1.0 + i * 2.2;
+    tl.from(`${id} .tag`, { x: -40, opacity: 0, duration: 0.5, ease: 'power3.out' }, at)
+      .from(`${id} .box, ${id} .prod`, { y: 40, opacity: 0, duration: 0.6, stagger: 0.15, ease: 'power3.out' }, at + 0.2);
+  });
+  finishScene(tl);
+</script></body></html>

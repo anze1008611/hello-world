@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="zh"><head><meta charset="utf-8"><title>选题背景</title>
+<link rel="stylesheet" href="common.css">
+<style>
+  .axis { position: absolute; left: 180px; right: 180px; top: 520px; height: 6px; border-radius: 3px;
+          background: linear-gradient(90deg, var(--orange), var(--gold), var(--green), var(--accent)); transform-origin: left; }
+  .node { position: absolute; top: 523px; width: 360px; transform: translateX(-50%); }
+  .dot { position: absolute; left: 50%; top: -18px; width: 36px; height: 36px; margin-left: -18px; border-radius: 50%;
+         background: var(--bg); border: 6px solid var(--c); box-sizing: border-box; }
+  .when { position: absolute; left: 0; right: 0; bottom: 50px; text-align: center; font-size: 30px; color: var(--c); font-weight: 700; letter-spacing: 2px; }
+  .what { position: absolute; left: 0; right: 0; top: 50px; padding: 26px 24px; text-align: center; }
+  .what b { display: block; font-size: 34px; margin-bottom: 14px; }
+  .what span { font-size: 25px; color: var(--text-2); line-height: 1.6; }
+  .ref { position: absolute; left: 110px; bottom: 140px; font-size: 22px; color: var(--text-2); }
+</style></head>
+<body><div class="stage">
+  <div class="axis"></div>
+  <div class="node" style="left:15%;--c:var(--orange)"><div class="when">治理前</div><div class="dot"></div>
+    <div class="what card"><b>西坡大型滑坡群</b><span>曾是广东省重大<br>地质灾害隐患之一 [19]</span></div></div>
+  <div class="node" style="left:38.3%;--c:var(--gold)"><div class="when">2003 年 9 月起</div><div class="dot"></div>
+    <div class="what card"><b>切顶削坡治理</b><span>实施切顶削坡等<br>治理工程，消除威胁</span></div></div>
+  <div class="node" style="left:61.6%;--c:var(--green)"><div class="when">治理后</div><div class="dot"></div>
+    <div class="what card"><b>建成阳明公园</b><span>灾害治理与<br>生态景观相融合</span></div></div>
+  <div class="node" style="left:85%;--c:var(--accent)"><div class="when">现在</div><div class="dot"></div>
+    <div class="what card"><b>666 级“天梯”</b><span>山顶阳明博物馆<br>县城休闲游览空间</span></div></div>
+  <div class="ref">[19] 易顺民, 卢薇, 刘卫平. 广东和平县东山岭滑坡特征及防治对策[J]. 热带地理, 2010, 30(1): 18-23.</div>
+</div>
+<script src="../../node_modules/gsap/dist/gsap.min.js"></script>
+<script src="common.js"></script>
+<script>
+  const tl = makeScene({ no: '02', name: '选题背景', duration: 18, captions: [
+    [0.8, 6.0, '东山岭西坡大型滑坡群曾是广东省重大地质灾害隐患之一'],
+    [6.0, 12.0, '2003 年 9 月起实施切顶削坡治理，消除隐患后建成阳明公园'],
+    [12.0, 17.2, '山顶有 666 级“天梯”和阳明博物馆，是县城居民休闲游览的重要空间'],
+  ]});
+  tl.from('.axis', { scaleX: 0, duration: 2.0, ease: 'power2.inOut' }, 0.8);
+  const starts = [1.2, 6.2, 9.0, 12.2];
+  document.querySelectorAll('.node').forEach((n, i) => {
+    tl.from(n.querySelector('.dot'), { scale: 0, duration: 0.5, ease: 'back.out(2.5)' }, starts[i])
+      .from(n.querySelector('.when'), { y: 20, opacity: 0, duration: 0.5 }, starts[i] + 0.2)
+      .from(n.querySelector('.what'), { y: 40, opacity: 0, duration: 0.7, ease: 'power3.out' }, starts[i] + 0.3);
+  });
+  tl.from('.ref', { opacity: 0, duration: 0.6 }, 2.0);
+  finishScene(tl);
+</script></body></html>

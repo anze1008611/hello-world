@@ -9,7 +9,8 @@ import { createRequire } from 'node:module';
 import { spawn } from 'node:child_process';
 import { mkdirSync } from 'node:fs';
 import path from 'node:path';
-import { pathToFileURL } from 'node:url';
+import { createServer } from 'node:http';
+import { readFile } from 'node:fs/promises';
 
 // 用 require 加载，这样全局安装的 playwright 也能找到
 const { chromium } = createRequire(import.meta.url)('playwright');
@@ -36,7 +37,22 @@ function parseArgs(argv) {
 
 const opts = parseArgs(process.argv.slice(2));
 
-const url = pathToFileURL(path.resolve(opts.scene));
+// 用本地 HTTP 服务提供页面（ES 模块，如 three.js，不能从 file:// 加载）。
+// 服务根目录为当前工作目录，场景路径相对于它。
+const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.mjs': 'text/javascript',
+  '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml' };
+const root = process.cwd();
+const server = createServer(async (req, res) => {
+  const p = path.join(root, decodeURIComponent(new URL(req.url, 'http://x').pathname));
+  if (!p.startsWith(root)) { res.writeHead(403).end(); return; }
+  try {
+    const body = await readFile(p);
+    res.writeHead(200, { 'Content-Type': MIME[path.extname(p)] || 'application/octet-stream' }).end(body);
+  } catch { res.writeHead(404).end(); }
+});
+await new Promise((r) => server.listen(0, '127.0.0.1', r));
+const rel = path.relative(root, path.resolve(opts.scene)).split(path.sep).join('/');
+const url = new URL(`http://127.0.0.1:${server.address().port}/${rel}`);
 url.searchParams.set('render', '1');
 for (const p of opts.params) {
   const i = p.indexOf('=');
@@ -51,6 +67,7 @@ const page = await browser.newPage({
   deviceScaleFactor: 1,
 });
 await page.goto(url.href);
+await page.waitForFunction(() => window.__ready !== false && typeof window.__seek === 'function');
 await page.evaluate(() => document.fonts.ready);
 const duration = await page.evaluate(() => window.__duration);
 if (!duration) throw new Error('场景没有定义 window.__duration');
@@ -82,4 +99,5 @@ for (let f = 0; f < total; f++) {
 ff.stdin.end();
 await ffDone;
 await browser.close();
+server.close();
 console.log(`\n完成: ${opts.out}  (${duration}s, ${opts.fps}fps, ${((Date.now() - t0) / 1000).toFixed(1)}s 用时)`);

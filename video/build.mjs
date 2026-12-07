@@ -7,7 +7,7 @@ import path from 'node:path';
 const sbPath = process.argv[2] || 'storyboard.json';
 const sb = JSON.parse(readFileSync(sbPath, 'utf8'));
 const fps = sb.fps || 30;
-const partsDir = 'out/parts';
+const partsDir = path.join('out', 'parts-' + path.basename(sb.output || 'full.mp4', '.mp4'));
 mkdirSync(partsDir, { recursive: true });
 
 const parts = sb.scenes.map((s, i) => {

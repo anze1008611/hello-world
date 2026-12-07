@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="zh"><head><meta charset="utf-8"><title>研究区三维地形</title>
+<link rel="stylesheet" href="common.css">
+<style>
+  canvas { position: absolute; inset: 0; }
+  .label { position: absolute; transform: translate(-50%, -100%); text-align: center; pointer-events: none; z-index: 4; }
+  .label .txt { font-size: 30px; font-weight: 700; padding: 8px 18px; border-radius: 8px;
+                background: rgba(8,14,28,.78); border: 1px solid rgba(255,255,255,.25); white-space: nowrap; }
+  .label .sub { display: block; font-size: 22px; font-weight: 400; color: var(--text-2); margin-top: 4px; }
+  .label .stem { width: 2px; height: 70px; margin: 0 auto; background: rgba(255,255,255,.85); }
+  .label.town .txt { font-size: 26px; }
+  .label.town .stem { height: 40px; }
+  .info { position: absolute; left: 110px; top: 190px; width: 470px; padding: 28px 34px; z-index: 5;
+          background: rgba(12,20,36,.80); }
+  .info .row { display: flex; justify-content: space-between; font-size: 26px; line-height: 2.0; }
+  .info .k { color: var(--text-2); }
+  .info .note { font-size: 20px; color: var(--text-2); line-height: 1.6; margin-top: 12px; border-top: 1px solid var(--line); padding-top: 12px; }
+  .north { position: absolute; right: 110px; top: 80px; width: 90px; height: 90px; z-index: 5; }
+</style></head>
+<body><div class="stage">
+  <canvas id="c" width="1920" height="1080"></canvas>
+  <div class="label" id="lb-summit"><div class="txt">东山岭 · 阳明公园<span class="sub">DEM 最高点 316.8 m</span></div><div class="stem"></div></div>
+  <div class="info card">
+    <div class="row"><span class="k">位置</span><span>广东省河源市和平县</span></div>
+    <div class="row"><span class="k">经纬度</span><span>114°56′E，24°27′N</span></div>
+    <div class="row"><span class="k">报告海拔</span><span>301.1 m</span></div>
+    <div class="row"><span class="k">范围</span><span>约 4 km × 4 km</span></div>
+    <div class="note">地形：Copernicus GLO-30 DEM（DSM，含植被与建筑，EGM2008 基准），垂直夸大 2 倍<br>影像：Sentinel-2 cloudless 2023 by EOX (CC BY-NC-SA 4.0)</div>
+  </div>
+  <svg class="north" viewBox="0 0 90 90" id="north"><g id="needle">
+    <polygon points="45,8 57,52 45,44 33,52" fill="#fff"/><text x="45" y="80" fill="#fff" font-size="22" text-anchor="middle">N</text></g></svg>
+</div>
+<script>window.__ready = false;</script>
+<script src="../../node_modules/gsap/dist/gsap.min.js"></script>
+<script src="common.js"></script>
+<script src="../assets/terrain.js"></script>
+<script type="importmap">{ "imports": { "three": "../../node_modules/three/build/three.module.js" } }</script>
+<script type="module">
+import * as THREE from 'three';
+const T = window.TERRAIN;
+const EXAG = 2, U = 100;                         // 1 场景单位 = 100 m
+const W = T.cols * T.cellMeters[0] / U, D = T.rows * T.cellMeters[1] / U;
+
+const renderer = new THREE.WebGLRenderer({ canvas: document.getElementById('c'), antialias: true, preserveDrawingBuffer: true });
+renderer.setSize(1920, 1080, false);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+const scene = new THREE.Scene();
+scene.background = new THREE.Color('#0c1424');
+scene.fog = new THREE.Fog('#0c1424', 30, 70);
+
+const geo = new THREE.PlaneGeometry(W, D, T.cols - 1, T.rows - 1);
+geo.rotateX(-Math.PI / 2);                        // x 向东，y 向上，-z 向北
+const pos = geo.attributes.position;
+for (let i = 0; i < pos.count; i++) pos.setY(i, (T.heights[i] - T.min) * EXAG / U);
+geo.computeVertexNormals();
+const tex = await new THREE.TextureLoader().loadAsync('../assets/texture.jpg');
+tex.colorSpace = THREE.SRGBColorSpace;
+tex.anisotropy = 8;
+scene.add(new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map: tex, roughness: 1 })));
+scene.add(new THREE.HemisphereLight('#ffffff', '#334', 1.6));
+const sun = new THREE.DirectionalLight('#fff3e0', 2.2);
+sun.position.set(-20, 25, -10);
+scene.add(sun);
+
+const vtx = (r, c) => { const i = r * T.cols + c; return new THREE.Vector3(pos.getX(i), pos.getY(i), pos.getZ(i)); };
+const summit = vtx(T.summit.row, T.summit.col);
+
+const camera = new THREE.PerspectiveCamera(40, 1920 / 1080, 0.1, 200);
+const lbS = document.getElementById('lb-summit');
+const needle = document.getElementById('needle');
+const place = (el, p) => {
+  const v = p.clone().project(camera);
+  el.style.left = (v.x + 1) / 2 * 1920 + 'px';
+  el.style.top = (1 - v.y) / 2 * 1080 + 'px';
+};
+
+const DUR = 16;
+const tl = makeScene({ no: '01', name: '研究区概况', duration: DUR, captions: [
+  [0.8, 5.6, '研究区位于广东省和平县城东侧的东山岭，山顶建有阳明公园'],
+  [5.6, 10.6, '公园依山而建，步道坡度变化大，适合三维展示与坡度分析'],
+  [10.6, 15.4, '画面为 Copernicus 30 米 DEM 叠加 Sentinel-2 影像，垂直夸大 2 倍'],
+]});
+tl.from('.info', { x: -60, opacity: 0, duration: 0.8, ease: 'power3.out' }, 1.0)
+  .from('#lb-summit', { opacity: 0, duration: 0.6 }, 2.2);
+
+finishScene(tl, { render(t) {
+  const k = gsap.parseEase('sine.inOut')(t / DUR);
+  const az = THREE.MathUtils.degToRad(215 - 70 * k);     // 从县城一侧（西南）绕到西北，望向东山岭
+  const r = 26 - 5 * k, h = 11 - 2 * k;
+  camera.position.set(summit.x + r * Math.cos(az), summit.y + h, summit.z + r * Math.sin(az));
+  camera.lookAt(summit.x, summit.y - 1.5, summit.z);
+  renderer.render(scene, camera);
+  place(lbS, summit.clone().setY(summit.y + 0.3));
+  // 指北针：北方向（-z）投影到屏幕的角度
+  const a = summit.clone().project(camera), b = summit.clone().add(new THREE.Vector3(0, 0, -5)).project(camera);
+  const ang = Math.atan2((b.x - a.x) * 1920, (b.y - a.y) * 1080) * 180 / Math.PI;
+  needle.setAttribute('transform', `rotate(${ang} 45 45)`);
+}});
+window.__ready = true;
+</script></body></html>

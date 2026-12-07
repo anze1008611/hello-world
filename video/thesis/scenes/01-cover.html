@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="zh"><head><meta charset="utf-8"><title>封面</title>
+<link rel="stylesheet" href="common.css">
+<style>
+  .bgimg { position: absolute; inset: 0; background: url(../assets/texture.jpg) center/cover; filter: saturate(.8) brightness(.45); }
+  .shade { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(12,20,36,.96) 0%, rgba(12,20,36,.80) 55%, rgba(12,20,36,.35) 100%); }
+  .box { position: absolute; left: 140px; top: 190px; width: 1700px; }
+  .kicker { font-size: 34px; color: var(--accent); letter-spacing: 6px; }
+  .t1 { font-size: 88px; font-weight: 700; line-height: 1.25; margin-top: 30px; letter-spacing: 4px; }
+  .t2 { font-size: 50px; color: var(--text-2); margin-top: 26px; letter-spacing: 3px; }
+  .rule { width: 640px; height: 6px; margin: 44px 0 32px; border-radius: 3px;
+          background: linear-gradient(90deg, var(--navy), var(--green), var(--orange), var(--purple), var(--gold)); transform-origin: left; }
+  .meta { font-size: 32px; color: var(--text-2); line-height: 1.8; letter-spacing: 2px; }
+</style></head>
+<body><div class="stage">
+  <div class="bgimg"></div><div class="shade"></div>
+  <div class="box">
+    <div class="kicker">本科毕业论文（设计）开题汇报</div>
+    <div class="t1">面向智慧公园的<br>二三维一体化 WebGIS 系统设计与实现</div>
+    <div class="t2">—— 以和平县阳明公园为例</div>
+    <div class="rule"></div>
+    <div class="meta">嘉应学院 地理科学与旅游学院 · 地理信息科学专业<br>2027 届 · 选题类型：计算机软件设计</div>
+  </div>
+  <div class="credit">底图：Sentinel-2 cloudless 2023 by EOX (CC BY-NC-SA 4.0)</div>
+</div>
+<script src="../../node_modules/gsap/dist/gsap.min.js"></script>
+<script src="common.js"></script>
+<script>
+  const tl = makeScene({ duration: 9, captions: [[2.2, 8.2, '本视频介绍毕业论文的选题背景、研究内容与实施计划']] });
+  tl.fromTo('.bgimg', { scale: 1.15 }, { scale: 1.0, duration: 9, ease: 'none' }, 0)
+    .from('.kicker', { y: 30, opacity: 0, duration: 0.7, ease: 'power3.out' }, 0.4)
+    .from('.t1', { y: 50, opacity: 0, duration: 0.9, ease: 'power3.out' }, 0.7)
+    .from('.t2', { y: 30, opacity: 0, duration: 0.8, ease: 'power3.out' }, 1.2)
+    .from('.rule', { scaleX: 0, duration: 1.0, ease: 'power2.inOut' }, 1.5)
+    .from('.meta', { opacity: 0, duration: 0.8 }, 2.0);
+  finishScene(tl);
+</script></body></html>

@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="zh"><head><meta charset="utf-8"><title>研究计划</title>
+<link rel="stylesheet" href="common.css">
+<style>
+  .g { position: absolute; left: 110px; right: 110px; top: 190px; height: 720px; }
+  .months { position: absolute; left: 330px; right: 0; top: 0; height: 50px; display: flex; }
+  .months div { flex: 1; text-align: center; font-size: 26px; color: var(--text-2); border-left: 1px solid var(--line); }
+  .vline { position: absolute; top: 50px; bottom: 0; width: 1px; background: var(--line); }
+  .row { position: absolute; left: 0; right: 0; height: 96px; }
+  .row .lbl { position: absolute; left: 0; width: 310px; top: 0; height: 96px; display: flex; align-items: center;
+              font-size: 28px; font-weight: 700; }
+  .bar { position: absolute; top: 14px; height: 68px; border-radius: 0 6px 6px 0; background: var(--c);
+         display: flex; align-items: center; padding: 0 20px; box-sizing: border-box; font-size: 22px;
+         transform-origin: left; white-space: nowrap; overflow: hidden; }
+  .now { position: absolute; top: 40px; bottom: -10px; width: 4px; background: var(--gold); }
+  .now span { position: absolute; top: -48px; left: 50%; transform: translateX(-50%); white-space: nowrap;
+              font-size: 22px; color: #111; background: var(--gold); padding: 4px 12px; border-radius: 6px; font-weight: 700; }
+</style></head>
+<body><div class="stage"><div class="g" id="g">
+  <div class="months"><div>2026.12</div><div>2027.1</div><div>2027.2</div><div>2027.3</div><div>2027.4</div><div>2027.5</div></div>
+</div></div>
+<script src="../../node_modules/gsap/dist/gsap.min.js"></script>
+<script src="common.js"></script>
+<script>
+  // [阶段, 起始月(0=12月), 跨越月数, 说明, 颜色]
+  const rows = [
+    ['开题与环境搭建', 0, 1, '开题报告 · 分屏同步最小示例', '#2e4a7a'],
+    ['实地调查与数据', 1, 1, '寒假返乡调查 · GNSS · 建模切片', '#b5651d'],
+    ['服务与基础模块', 2, 1, '数据库与服务发布 · 二三维基础模块', '#2e7d32'],
+    ['联动与空间分析', 3, 1, '二三维联动 · 坡度导航 · 论文初稿', '#6a1b9a'],
+    ['测试评价', 4, 1, '功能 · 性能 · 地形精度 · SUS', '#9c7c00'],
+    ['定稿与答辩', 5, 1, '部署与演示 · 论文定稿 · 答辩', '#1f6f8b'],
+  ];
+  const g = document.getElementById('g');
+  const X0 = 330, WM = (1700 - 330) / 6;
+  for (let m = 0; m <= 6; m++) { const v = document.createElement('div'); v.className = 'vline'; v.style.left = X0 + m * WM + 'px'; g.appendChild(v); }
+  rows.forEach(([name, s, n, note, c], i) => {
+    const r = document.createElement('div'); r.className = 'row'; r.style.top = 70 + i * 106 + 'px';
+    r.innerHTML = `<div class="lbl">${name}</div><div class="bar" style="--c:${c};left:${X0 + s * WM}px;width:${n * WM}px"></div>
+                   <div class="note" style="position:absolute;left:${X0 + (s + n) * WM + 16}px;top:0;height:96px;display:flex;align-items:center;font-size:22px;color:var(--text-2);white-space:nowrap">${note}</div>`;
+    g.appendChild(r);
+  });
+  // 最后一行的说明放在柱子左侧
+  const last = g.querySelectorAll('.row')[5].querySelector('.note');
+  last.style.left = 'auto'; last.style.right = (WM + 16) + 'px';
+  const now = document.createElement('div'); now.className = 'now'; now.style.left = X0 + WM * 0.5 + 'px';
+  now.innerHTML = '<span>当前：开题阶段</span>'; g.appendChild(now);
+
+  const tl = makeScene({ no: '08', name: '研究计划', duration: 14, captions: [
+    [0.8, 5.0, '研究计划从 2026 年 12 月到 2027 年 5 月，共六个月'],
+    [5.0, 9.4, '寒假返乡开展实地调查与数据采集，2 至 3 月完成系统开发'],
+    [9.4, 13.4, '4 月开展测试评价，5 月完成论文定稿与毕业答辩'],
+  ]});
+  tl.from('.months div', { opacity: 0, y: -10, duration: 0.4, stagger: 0.08 }, 0.6)
+    .from('.vline', { opacity: 0, duration: 0.6 }, 0.8);
+  g.querySelectorAll('.row').forEach((r, i) => {
+    const at = 1.4 + i * 1.3;
+    tl.from(r.querySelector('.lbl'), { opacity: 0, x: -20, duration: 0.4 }, at)
+      .from(r.querySelector('.bar'), { scaleX: 0, duration: 0.7, ease: 'power3.out' }, at + 0.1)
+      .from(r.querySelector('.note'), { opacity: 0, duration: 0.5 }, at + 0.6);
+  });
+  tl.from('.now', { opacity: 0, scaleY: 0, transformOrigin: 'top', duration: 0.6 }, 9.6);
+  finishScene(tl);
+</script></body></html>

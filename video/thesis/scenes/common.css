@@ -1,0 +1,38 @@
+/* 开题汇报视频的公共样式。配色沿用开题报告插图（深蓝/绿/橙/紫/金）。 */
+:root {
+  --bg: #0c1424;
+  --panel: #152036;
+  --line: rgba(255,255,255,.10);
+  --text: #f2f4f8;
+  --text-2: #a9b3c7;
+  --navy: #4a74c9;
+  --green: #3f9a52;
+  --orange: #d0782e;
+  --purple: #8e4fc0;
+  --gold: #c9a227;
+  --accent: #5fb3e6;
+}
+html, body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; }
+body {
+  background: var(--bg); color: var(--text);
+  font-family: "WenQuanYi Zen Hei", "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+}
+.stage { position: absolute; inset: 0; }
+.section {
+  position: absolute; left: 110px; top: 70px; display: flex; align-items: baseline; gap: 22px;
+  z-index: 5;
+}
+.section .no { font-size: 30px; color: var(--accent); font-weight: 700; letter-spacing: 2px; }
+.section .name { font-size: 54px; font-weight: 700; letter-spacing: 4px; }
+.caption-bar {
+  position: absolute; left: 0; right: 0; bottom: 56px; height: 60px; text-align: center; z-index: 10;
+}
+.caption {
+  position: absolute; left: 50%; transform: translateX(-50%); top: 0; white-space: nowrap;
+  font-size: 36px; line-height: 60px; padding: 0 30px; border-radius: 8px;
+  background: rgba(5,10,20,.72); color: #fff; letter-spacing: 2px; opacity: 0;
+}
+.credit { position: absolute; right: 40px; bottom: 18px; font-size: 18px; color: var(--text-2); z-index: 10; }
+.card {
+  background: var(--panel); border: 1px solid var(--line); border-radius: 14px;
+}

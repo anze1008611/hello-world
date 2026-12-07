@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="zh"><head><meta charset="utf-8"><title>空间分析</title>
+<link rel="stylesheet" href="common.css">
+<style>
+  .chart { position: absolute; left: 110px; top: 190px; width: 1080px; height: 700px; padding: 26px 30px; box-sizing: border-box; }
+  .chart h3 { margin: 0; font-size: 30px; }
+  .chart .sub { font-size: 21px; color: var(--text-2); margin-top: 6px; }
+  svg text { font-family: inherit; }
+  .side { position: absolute; left: 1240px; right: 110px; top: 190px; }
+  .a { padding: 22px 26px; margin-bottom: 18px; border-left: 6px solid var(--c); }
+  .a b { display: block; font-size: 30px; margin-bottom: 8px; }
+  .a span { font-size: 22px; color: var(--text-2); line-height: 1.6; }
+</style></head>
+<body><div class="stage">
+  <div class="chart card">
+    <h3>东山岭东西向地形剖面（过山顶）</h3>
+    <div class="sub">Copernicus GLO-30 DEM，北纬 24.445°，剖面长约 2.8 km；高程为 DSM（含植被），EGM2008 基准</div>
+    <svg id="svg" width="1020" height="560" viewBox="0 0 1020 560"></svg>
+  </div>
+  <div class="side">
+    <div class="a card" style="--c:var(--orange)"><b>顾及坡度的路径导航</b><span>以步道长度与坡度构建通行成本，对比“天梯”直上与缓坡步道</span></div>
+    <div class="a card" style="--c:var(--green)"><b>可视域分析</b><span>计算山顶观景点可见范围，二三维同步显示</span></div>
+    <div class="a card" style="--c:var(--navy)"><b>地形剖面</b><span>二维地图画线，联动三维位置与 ECharts 剖面图</span></div>
+    <div class="a card" style="--c:var(--purple)"><b>地形精度对比</b><span>SRTM、ASTER GDEM、Copernicus 三种 30 m DEM，以山顶高程与 GNSS 检查点计算 RMSE</span></div>
+  </div>
+</div>
+<script src="../../node_modules/gsap/dist/gsap.min.js"></script>
+<script src="common.js"></script>
+<script src="../assets/terrain.js"></script>
+<script>
+  const P = window.TERRAIN.profile.points, NS = 'http://www.w3.org/2000/svg';
+  const svg = document.getElementById('svg');
+  const L = 80, R = 990, T = 60, B = 500, X1 = 2900, Y0 = 100, Y1 = 400;
+  const x = (d) => L + d / X1 * (R - L), y = (h) => B - (h - Y0) / (Y1 - Y0) * (B - T);
+  const el = (tag, attrs, text) => { const e = document.createElementNS(NS, tag);
+    for (const k in attrs) e.setAttribute(k, attrs[k]); if (text != null) e.textContent = text; svg.appendChild(e); return e; };
+  for (let h = Y0; h <= Y1; h += 50) {
+    el('line', { x1: L, x2: R, y1: y(h), y2: y(h), stroke: 'rgba(255,255,255,.08)' });
+    el('text', { x: L - 14, y: y(h) + 7, fill: '#a9b3c7', 'font-size': 20, 'text-anchor': 'end' }, h);
+  }
+  for (let d = 0; d <= 2500; d += 500)
+    el('text', { x: x(d), y: B + 32, fill: '#a9b3c7', 'font-size': 20, 'text-anchor': 'middle' }, d);
+  el('text', { x: R, y: B + 58, fill: '#a9b3c7', 'font-size': 20, 'text-anchor': 'end' }, '距离（m，自西向东）');
+  el('text', { x: L - 14, y: T - 30, fill: '#a9b3c7', 'font-size': 20, 'text-anchor': 'end' }, '高程 m');
+
+  const line = P.map((p, i) => `${i ? 'L' : 'M'}${x(p[0]).toFixed(1)},${y(p[1]).toFixed(1)}`).join('');
+  const area = el('path', { d: `${line}L${x(P.at(-1)[0])},${B}L${x(0)},${B}Z`, fill: 'rgba(95,179,230,.16)' });
+  const path = el('path', { d: line, fill: 'none', stroke: '#5fb3e6', 'stroke-width': 3, 'stroke-linejoin': 'round' });
+
+  // 标注：山顶、县城侧低点与高差
+  const S = P[50], W = P[24];
+  const g = el('g', { id: 'ann' });
+  const add = (tag, a, t) => { const e = el(tag, a, t); g.appendChild(e); return e; };
+  add('line', { x1: x(S[0]), x2: x(S[0]), y1: y(S[1]) - 8, y2: y(S[1]) - 70, stroke: '#fff', 'stroke-width': 2 });
+  add('circle', { cx: x(S[0]), cy: y(S[1]), r: 7, fill: '#c9a227', stroke: '#0c1424', 'stroke-width': 2 });
+  add('text', { x: x(S[0]), y: y(S[1]) - 80, fill: '#fff', 'font-size': 24, 'text-anchor': 'middle', 'font-weight': 700 }, '东山岭山顶 316.8 m');
+  add('circle', { cx: x(W[0]), cy: y(W[1]), r: 6, fill: '#fff' });
+  add('text', { x: x(W[0]), y: y(W[1]) + 34, fill: '#fff', 'font-size': 22, 'text-anchor': 'middle' }, '县城一侧 153.5 m');
+  const bx = x(S[0]) - 60;
+  add('line', { x1: x(W[0]) + 12, x2: bx, y1: y(W[1]), y2: y(W[1]), stroke: 'rgba(255,255,255,.4)', 'stroke-dasharray': '6 6' });
+  add('line', { x1: bx, x2: bx, y1: y(W[1]), y2: y(S[1]), stroke: '#c9a227', 'stroke-width': 2 });
+  add('text', { x: bx - 12, y: (y(W[1]) + y(S[1])) / 2 + 8, fill: '#c9a227', 'font-size': 24, 'text-anchor': 'end' }, '高差约 163 m');
+
+  const len = path.getTotalLength();
+  path.style.strokeDasharray = len;
+
+  const tl = makeScene({ no: '07', name: '空间分析与地形精度', duration: 16, captions: [
+    [0.8, 5.4, '空间分析包括顾及坡度的路径导航、可视域分析和地形剖面'],
+    [5.4, 10.4, '从县城一侧到东山岭山顶，高差约 163 米，地形起伏明显'],
+    [10.4, 15.4, '30 米 DEM 难以反映“天梯”等步道的真实坡度，论文将对比三种 DEM 的精度'],
+  ]});
+  tl.from('.chart', { opacity: 0, y: 30, duration: 0.7 }, 0.6)
+    .fromTo(path, { strokeDashoffset: len }, { strokeDashoffset: 0, duration: 3.5, ease: 'power1.inOut' }, 1.2)
+    .from(area, { opacity: 0, duration: 1.2 }, 3.5)
+    .from('#ann', { opacity: 0, duration: 0.8 }, 5.4)
+    .from('.a', { x: 40, opacity: 0, duration: 0.6, stagger: 0.7, ease: 'power3.out' }, 1.5);
+  finishScene(tl);
+</script></body></html>
