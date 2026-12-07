@@ -1,0 +1,11 @@
+{
+  "name": "jiayuan-feichi",
+  "private": true,
+  "type": "module",
+  "description": "《嘉园飞驰》：以嘉应学院江北校区为场景的开放世界驾驶任务网页游戏",
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "build": "node build_game.mjs",
+    "e2e": "node test/e2e.mjs"
+  }
+}

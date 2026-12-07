@@ -1,0 +1,11 @@
+import { readFileSync } from 'node:fs';
+import { createTerrain } from '../src/terrain.js';
+import { createCollider } from '../src/collide.js';
+import { buildGraph } from '../src/roadgraph.js';
+export const world = JSON.parse(readFileSync(new URL('../data/world.json', import.meta.url), 'utf8'));
+export const terrain = createTerrain(world.hm);
+export const collider = createCollider(world);
+export const graph = buildGraph(world.graph);
+export const env = { terrain, collider };
+import { pointInPoly } from '../src/geom.js';
+export const insideAnyBuilding = (x, y) => world.buildings.find((b) => pointInPoly(x, y, b.rings));
