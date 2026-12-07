@@ -57,7 +57,7 @@ export async function loadCampus(uri, scene, treeFrac = 1) {
     const m = new THREE.Mesh(geos.length > 1 ? mergeGeometries(geos, false) : geos[0], mat);
     const n = mat.name || '';
     m.receiveShadow = true;
-    m.castShadow = /立面|女儿墙|尖顶/.test(n);
+    m.castShadow = /立面|女儿墙|尖顶|地标|屋顶|挑板/.test(n);
     if (mat.map) mat.map.anisotropy = 4;
     root.add(m);
   }

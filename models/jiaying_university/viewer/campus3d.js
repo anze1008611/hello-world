@@ -10,6 +10,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
 const B = (x, y, z) => new THREE.Vector3(x, z, -y);          // Blender（Z 上）→ three.js（Y 上）
 
+const looks = (u) => !u['外观来源'] ? '—' : String(u['外观依据'] || '').startsWith(u['外观来源']) ? u['外观依据'] : u['外观来源'] + '：' + u['外观依据'];
 const KIND = [            // 非建筑对象的说明（按对象名前缀）
   ['地形', '地面（航拍底图）', [['地形', 'Copernicus GLO-30 DEM，去除建筑与树冠后平滑；运动场与水面处整平'], ['影像', 'Esri World Imagery（Esri, Maxar, Earthstar Geographics）']]],
   ['道路_车行道', '车行道路', [['来源', 'OpenStreetMap highway；宽度按道路等级设定']]],
@@ -127,12 +128,17 @@ export function createCampusViewer(el, { glb, onSelect = () => {}, onLoad = () =
         ['层数', u['层数'] ? u['层数'] + ' 层' : '—'],
         ['高度', u['高度'] + ' m（' + u['高度来源'] + '）'],
         ['依据', u['依据']],
+        ['外观', looks(u)],
         ['类型', 'OSM building=' + u['OSM类型']],
         ['占地', Math.round(u['占地']) + ' m²'],
         ['位置', u['校内'] ? '嘉应学院江北校区内' : '校园周边'],
         ['OSM', u['OSM']],
       ];
       return { node: n, info: { title: u.label, rows } };
+    }
+    for (let p = o; p; p = p.parent) if (p.name && p.name.startsWith('地标_')) {
+      const u = p.userData;
+      return { node: p, info: { title: p.name.slice(3).replace(/_/g, ' '), rows: [['类型', '地标精细模型（脚本参数化建模，照片仅作参考）'], ['外观', u['外观来源'] ? looks(u) : '按照片与航拍推断']] } };
     }
     for (const [pre, title, rows] of KIND) {
       for (let p = o; p; p = p.parent) if (p.name && p.name.startsWith(pre)) return { node: null, info: { title, rows } };

@@ -2,3 +2,4 @@ cache/
 viewer/campus3d.bundle.js
 *.blend1
 game/game.bundle.js
+__pycache__/

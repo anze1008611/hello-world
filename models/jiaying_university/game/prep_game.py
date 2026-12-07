@@ -173,7 +173,11 @@ for r in cands:
         d += 12
 parking = parking[:45]
 
-world = {'name': '嘉园飞驰', 'georef': D['georef'], 'extent': D['extent'], 'campus': [[r2(x), r2(y)] for x, y in campus.exterior.coords[:-1]],
+# ---------------------------------------------------------------- 地标构筑物碰撞圆（门柱、牌坊、喷泉等，由 blender/build_campus.py 写出）
+LM = os.path.join(ROOT, 'data', 'landmarks.json')
+props = [c[:3] for c in json.load(open(LM, encoding='utf-8'))['colliders']] if os.path.exists(LM) else []
+
+world = {'name': '嘉园飞驰', 'props': props, 'georef': D['georef'], 'extent': D['extent'], 'campus': [[r2(x), r2(y)] for x, y in campus.exterior.coords[:-1]],
          'hm': hm, 'buildings': buildings, 'water': water, 'pitches': pitches, 'roads': roads,
          'graph': {'nodes': nodes, 'edges': final_edges, 'main': [i for i, c in comp.items() if c == MAIN]},
          'gates': gates, 'places': places, 'parking': parking,

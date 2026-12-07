@@ -35,7 +35,7 @@
 
 | 文件 | 作用 |
 |---|---|
-| `prep_game.py` | 从 `../data/campus.json`、`../data/terrain.npz`、`../heights.csv` 生成 `data/world.json`：高程网格、楼宇轮廓（碰撞）、路网图（寻路）、校门、任务地点、停车点 |
+| `prep_game.py` | 从 `../data/campus.json`、`../data/terrain.npz`、`../heights.csv`、`../data/landmarks.json` 生成 `data/world.json`：高程网格、楼宇轮廓（碰撞）、地标碰撞圆（门柱、门卫室、喷泉、钟楼基座、校训石等，字段 `props`）、路网图（寻路）、校门、任务地点、停车点 |
 | `../blender/build_game_assets.py` | 在 bpy 中生成低模车辆与角色，导出 `assets/game-assets.glb`（加 `--render` 渲染 `assets/preview.png`） |
 | `src/terrain.js`、`collide.js`、`vehicle.js`、`walker.js`、`roadgraph.js`、`ai.js`、`wanted.js`、`missions.js`、`save.js` | 玩法逻辑，不依赖 three，可以在 Node 里测试 |
 | `src/scene.js`、`camera.js`、`input.js`、`hud.js`、`audio.js`、`main.js` | 渲染、第三人称相机、键鼠与触屏输入、界面与小地图、WebAudio 合成音效、主循环 |

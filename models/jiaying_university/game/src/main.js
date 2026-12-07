@@ -39,7 +39,7 @@ async function boot() {
   setLoad('加载车辆与角色…');
   const A = await loadAssets(data.assetsGLB);
   // 航拍识别的树偶尔落在车行道上：保留外观，去掉碰撞，免得路中间有“隐形墙”
-  const collider = createCollider(world, campus.trees.filter(([x, y]) => !onDriveRoad(world, x, y)));
+  const collider = createCollider(world, campus.trees.filter(([x, y]) => !onDriveRoad(world, x, y)).concat(world.props || []));
   const env = { terrain, collider };
   const input = createInput(renderer.domElement, $('#touch'));
   const hud = createHUD(world);
