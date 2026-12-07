@@ -6,12 +6,14 @@ GIS 与可视化作品集，主要服务于毕业论文《面向智慧公园的�
 |---|---|
 | [`video/`](video/README.md) | 视频制作流程：HTML + GSAP 画面、Playwright 逐帧截图、FFmpeg 编码 |
 | [`video/thesis/`](video/thesis/README.md) | 开题汇报材料：汇报视频、旁白版视频、阳明公园精细三维模型（Blender `.blend` + GLB + 网页查看器）、交互式 PPT |
+| [`models/jiaying_university/`](models/jiaying_university/README.md) | 嘉应学院江北主校区三维模型（Blender 脚本生成：OSM 楼宇 + DEM 地形 + 航拍底图，`.blend` + GLB + 网页查看器） |
 | [`maps/guangzhou_pop_density_2024/`](maps/guangzhou_pop_density_2024/README.md) | 广州市各区常住人口密度分级图（2024 年，A4 300 dpi，PyQGIS 出图） |
 
 ## 快速查看
 
 - 阳明公园三维模型：双击 `video/thesis/park/yangming-park-3d.html`；Blender 文件为 `video/thesis/park/blender/yangming-park-detail.blend`
 - 交互式 PPT：双击 `video/thesis/ppt/thesis-proposal-interactive.html`
+- 嘉应学院三维模型：双击 `models/jiaying_university/jiaying-campus-3d.html`；Blender 文件为 `models/jiaying_university/blender/jiaying-campus.blend`
 - 人口密度图：`maps/guangzhou_pop_density_2024/output/`
 
 视频文件（`video/out/`）不入库，按 [`video/thesis/README.md`](video/thesis/README.md) 中的命令重新生成。

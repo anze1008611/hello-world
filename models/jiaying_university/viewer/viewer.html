@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="zh"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>嘉应学院江北校区三维模型</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #0c1424; color: #e8edf5;
+    font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", system-ui, sans-serif; }
+  #view { position: absolute; inset: 0; }
+  .panel { position: absolute; background: rgba(12,20,36,.88); border: 1px solid rgba(255,255,255,.14);
+    border-radius: 10px; padding: 14px 16px; font-size: 14px; }
+  #ctl { left: 16px; top: 16px; width: 260px; }
+  #ctl h1 { font-size: 18px; margin: 0 0 4px; }
+  #ctl .sub { color: #a9b3c7; font-size: 12px; margin-bottom: 10px; line-height: 1.5; }
+  #ctl .row { margin: 10px 0; }
+  #ctl label { display: block; color: #a9b3c7; margin-bottom: 5px; }
+  .btns { display: flex; flex-wrap: wrap; gap: 6px; }
+  button, select { background: #1d2c48; color: #e8edf5; border: 1px solid rgba(255,255,255,.18); border-radius: 6px;
+    padding: 6px 10px; font: inherit; cursor: pointer; }
+  select { width: 100%; }
+  button:hover { background: #2a3f66; }
+  button.on { background: #c9a227; color: #0c1424; border-color: #c9a227; }
+  #info { right: 16px; top: 16px; width: 300px; display: none; }
+  #info h2 { margin: 0 0 8px; font-size: 17px; color: #f0c64a; }
+  #info table { border-collapse: collapse; width: 100%; }
+  #info td { padding: 3px 0; vertical-align: top; line-height: 1.5; }
+  #info td:first-child { color: #a9b3c7; width: 52px; }
+  #legend { right: 16px; bottom: 16px; font-size: 12px; line-height: 1.8; }
+  #legend i { display: inline-block; width: 12px; height: 12px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
+  #hint { left: 16px; bottom: 16px; font-size: 12px; color: #a9b3c7; max-width: 600px; line-height: 1.6; }
+  @media (max-width: 700px) { #hint, #legend { display: none; } #ctl { width: 210px; } #info { top: auto; bottom: 16px; width: auto; left: 16px; } }
+</style></head>
+<body>
+<div id="view"></div>
+<div id="ctl" class="panel">
+  <h1>嘉应学院江北校区</h1>
+  <div class="sub">广东省梅州市梅江区 · 校界内约 64 公顷<br>点击楼宇查看名称、层数与高度来源</div>
+  <div class="row"><label>视角</label><div class="btns" id="views"></div></div>
+  <div class="row"><label>查找楼宇</label><select id="find"><option value="">— 选择 —</option></select></div>
+  <div class="row"><div class="btns"><button id="lbl" class="on">标签</button><button id="trees" class="on">树木</button><button id="ctx" class="on">周边建筑</button><button id="glb">下载 GLB</button></div></div>
+</div>
+<div id="info" class="panel"><h2></h2><table></table></div>
+<div id="legend" class="panel">
+  <div><i style="background:#ffd43b"></i>校界（OSM）</div>
+  <div><i style="background:#ce8270"></i>塑胶跑道</div>
+  <div><i style="background:#75ad70"></i>足球场（草坪）</div>
+  <div><i style="background:#82a6bf"></i>篮球场</div>
+  <div><i style="background:#7bb5a1"></i>网球 / 羽毛球场</div>
+</div>
+<div id="hint" class="panel">左键旋转 · 右键平移 · 滚轮缩放。模型由 Blender 脚本生成（blender/build_campus.py）。
+建筑轮廓、道路、场地：© OpenStreetMap 贡献者（ODbL）；地形：Copernicus GLO-30 DEM；底图与屋面：Esri World Imagery（Source: Esri, Maxar, Earthstar Geographics, and the GIS User Community）。
+楼高多数为按名称和类型估算（点选楼宇可见依据），立面为示意贴图。</div>
+<script src="campus3d.bundle.js"></script>
+<script>
+  // 构建脚本把 GLB 内联为 data URI；否则读取 ../blender/ 下的 GLB（需经本地服务器）
+  const GLB = window.CAMPUS_GLB || '../blender/jiaying-campus.glb';
+  const info = document.getElementById('info');
+  const viewer = Campus3D.createCampusViewer(document.getElementById('view'), {
+    glb: GLB,
+    onSelect(d) {
+      if (!d) { info.style.display = 'none'; return; }
+      info.querySelector('h2').textContent = d.title;
+      info.querySelector('table').innerHTML = d.rows.map(([k, v]) => `<tr><td>${k}</td><td>${v}</td></tr>`).join('');
+      info.style.display = 'block';
+    },
+    onLoad({ views, buildings }) {
+      const box = document.getElementById('views');
+      for (const [k, v] of Object.entries(views)) {
+        const b = document.createElement('button'); b.textContent = v.label; b.dataset.view = k;
+        if (k === 'overview') b.classList.add('on');
+        b.onclick = () => { box.querySelectorAll('button').forEach((x) => x.classList.toggle('on', x === b)); viewer.flyTo(k); };
+        box.appendChild(b);
+      }
+      const sel = document.getElementById('find');
+      for (const n of buildings) sel.add(new Option(n, n));
+      sel.onchange = () => { if (sel.value) viewer.focus(sel.value); };
+      window.__loaded = true;
+    },
+  });
+  window.viewer = viewer;
+  const toggle = (id, fn) => { const b = document.getElementById(id); b.onclick = () => { b.classList.toggle('on'); fn(b.classList.contains('on')); }; };
+  toggle('lbl', (v) => viewer.setLabels(v));
+  toggle('trees', (v) => viewer.setTrees(v));
+  toggle('ctx', (v) => viewer.setContext(v));
+  // 嵌入沙箱框架（如在线发布页）时浏览器会拦截下载，隐藏按钮；本地双击打开时可用
+  if (window.self !== window.top) document.getElementById('glb').style.display = 'none';
+  document.getElementById('glb').onclick = () => {
+    const a = document.createElement('a'); a.href = GLB; a.download = 'jiaying-campus.glb'; a.click();
+  };
+</script>
+</body></html>
