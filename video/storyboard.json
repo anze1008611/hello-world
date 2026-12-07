@@ -1,0 +1,10 @@
+{
+  "fps": 30,
+  "output": "out/full.mp4",
+  "audio": null,
+  "scenes": [
+    { "file": "scenes/title.html", "params": { "title": "代码即视频", "subtitle": "GSAP · Playwright · FFmpeg" } },
+    { "file": "scenes/bars.html" },
+    { "file": "scenes/title.html", "params": { "title": "谢谢观看", "subtitle": "所有画面均由代码生成", "tag": "hello-world / video" } }
+  ]
+}

@@ -4,7 +4,8 @@
   "type": "module",
   "scripts": {
     "render": "node render.mjs scenes/title.html out/title.mp4",
-    "preview": "npx --yes serve -l 3000 ."
+    "preview": "npx --yes serve -l 3000 .",
+    "build": "node build.mjs"
   },
   "dependencies": {
     "gsap": "^3.12.5"
