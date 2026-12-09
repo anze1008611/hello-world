@@ -113,5 +113,6 @@ elif mode == "turntable":
         for kp in fc.keyframe_points:
             kp.interpolation = "LINEAR"
     scene.render.filepath = os.path.join(outdir, "f_")
+    scene.render.use_overwrite = False  # 已存在的帧跳过：中断后重跑只补缺的帧
     bpy.ops.render.render(animation=True)
     print("rendered turntable", n)
