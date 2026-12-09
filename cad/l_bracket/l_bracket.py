@@ -1,7 +1,8 @@
 """参数化 L 型安装支架（CadQuery / OpenCascade 内核，与 FreeCAD 同内核）。
 
 坐标：X = 宽度方向，Y = 底板长度方向，Z = 竖直向上。单位 mm。
-运行：python l_bracket.py  ->  输出 l_bracket.step / l_bracket.stl
+运行：cadpython l_bracket.py  ->  输出 l_bracket.step / l_bracket.stl
+（cadpython 由"开源软件"云端环境的启动脚本安装；本地可 pip install cadquery 后用 python 运行）
 改尺寸：只改下面 PARAMS 里的数，重新运行即可。
 """
 from pathlib import Path
