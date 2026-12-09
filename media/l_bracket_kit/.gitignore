@@ -1,3 +1,4 @@
+.cache/
 renders/
 # out/ 待正式渲染完成后再提交
 out/

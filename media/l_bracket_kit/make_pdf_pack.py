@@ -11,12 +11,36 @@ HERE = Path(__file__).resolve().parent
 OUT = HERE / "out"
 IMG = OUT / "images"
 A4 = pymupdf.paper_rect("a4")
-CJK = "china-s"  # PyMuPDF 内置简体中文字体
+# 中文字体：从 Noto CJK 字体集（.ttc）里取出简体中文那一个字面另存为 .otf 再嵌入。
+# 不用 PyMuPDF 内置的 "china-s"，因为它把英文、数字和标点都排成全角宽度。
+FONT_FILE = HERE / ".cache" / "NotoSansSC-subset.otf"
+if not FONT_FILE.exists() or FONT_FILE.stat().st_mtime < Path(__file__).stat().st_mtime:
+    from fontTools import subset
+    from fontTools.ttLib import TTCollection
+    FONT_FILE.parent.mkdir(exist_ok=True)
+    full_sc = FONT_FILE.with_name("NotoSansSC-Regular.otf")
+    if not full_sc.exists():
+        TTCollection("/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc").fonts[2].save(full_sc)  # 2 = SC
+    # 子集化：只保留本脚本里出现的字符（页面上的文字都写在本脚本里），字体从 16 MB 降到几十 KB
+    chars = set(Path(__file__).read_text(encoding="utf-8")) | set("0123456789/ ")
+    opts = subset.Options()
+    opts.retain_gids = True  # Noto CJK 是 CID 字体，不保留字形编号会导致 PDF 里字形错乱
+    font = subset.load_font(str(full_sc), opts)
+    sub = subset.Subsetter(opts)
+    sub.populate(text="".join(chars))
+    sub.subset(font)
+    subset.save_font(font, str(FONT_FILE), opts)
+CJK = "notosc"
+
+
+def font_page(page):
+    page.insert_font(fontname=CJK, fontfile=str(FONT_FILE))
 
 
 def image_page(doc, title, images, captions):
     """新建一页 A4，标题 + 若干张图纵向排布。"""
     page = doc.new_page(width=A4.width, height=A4.height)
+    font_page(page)
     page.insert_text((42, 62), title, fontname=CJK, fontsize=18, color=(0.11, 0.15, 0.2))
     page.draw_line((42, 74), (A4.width - 42, 74), color=(0.18, 0.43, 0.71), width=1.5)
     top, gap = 90, 14
@@ -43,11 +67,12 @@ svg_pdf = pymupdf.open("pdf", svg.convert_to_pdf())
 pack[2].show_pdf_page(pymupdf.Rect(42, 100, A4.width - 42, 100 + (A4.width - 84) * 400 / 760), svg_pdf, 0)
 
 # 2) 书签
-pack.set_toc([[1, "产品规格书", 1], [1, "产品图片", 2], [1, "尺寸示意（矢量）", 3]])
+pack.set_toc([[1, "产品规格书", 1], [1, "产品图片", 2], [1, "尺寸示意 (矢量)", 3]])
 
 # 3) 页码 + 4) 斜向水印
 n = len(pack)
 for i, page in enumerate(pack):
+    font_page(page)
     page.insert_text((A4.width / 2 - 14, A4.height - 22), f"{i + 1} / {n}", fontname="helv", fontsize=8,
                      color=(0.55, 0.58, 0.64))
     c = pymupdf.Point(A4.width / 2, A4.height / 2)
@@ -75,7 +100,8 @@ one.save(OUT / "spec_page1_only.pdf", garbage=4, deflate=True)
 doc = pymupdf.open(full)
 (OUT / "product_pack_text.txt").write_text("\n\n".join(p.get_text() for p in doc), encoding="utf-8")
 rows = []
-for tab in doc[0].find_tables().tables:
+# 表格从未加水印的规格书原件里提取：斜向水印压在表格上会干扰表格识别
+for tab in pymupdf.open(OUT / "spec_sheet.pdf")[0].find_tables().tables:
     data = tab.extract()
     if data and any("板厚" in (c or "") for r in data for c in r):
         rows = data

@@ -1,5 +1,5 @@
 """产品旋转展示短片（相当于 Premiere/AE 的剪辑 + 字幕 + 转场）：
-片头标题 -> 旋转展示两圈（分段卖点字幕）-> 片尾，逐帧合成后用 ffmpeg 编码 H.264 MP4。
+片头标题 -> 正面停留 -> 旋转一圈（字幕与零件朝向同步）-> 片尾，逐帧合成后用 ffmpeg 编码 H.264 MP4。
 运行：/opt/mediaenv/bin/python make_video.py <旋转帧目录>
 """
 import subprocess
@@ -68,12 +68,21 @@ def caption(im, text, alpha, slide):
     return im
 
 
-CAPTIONS = [  # (开始秒, 结束秒, 文字) —— 相对旋转段
-    (0.3, 2.9, "4 × M4 沉头孔，螺钉头与板面齐平"),
-    (3.1, 5.4, "中置三角加强筋，直角更稳"),
-    (5.6, 7.8, "铝合金 6061 · 单件 24.6 g"),
+# 字幕按"旋转进度"排时间（0 = 正面朝镜头，转一圈 = 1），保证字幕说的部位此刻在画面里。
+# 正面（沉头孔、加强筋可见）约在 0~0.1 和 0.6~1.0，背面约在 0.2~0.55。
+HOLD = 1.2  # 旋转前先停在正面展示 1.2 s
+CAPTIONS = [  # (开始, 结束, 文字)：开始/结束 < 0 表示停留段内（秒，从 -HOLD 起算），>= 0 表示旋转进度
+    (-HOLD + 0.2, 0.12, "4 × M4 沉头孔，螺钉头与板面齐平"),
+    (0.20, 0.52, "铝合金 6061 · 单件 24.6 g"),
+    (0.60, 0.97, "中置三角加强筋，直角更稳"),
 ]
-T_TITLE, T_SPIN, T_END = 2.0, 2 * len(spin) / FPS, 2.2
+T_TITLE, T_SPIN, T_END = 2.0, len(spin) / FPS, 2.2
+
+
+def to_sec(v):
+    """把字幕时间统一换算成"展示段"内的秒数（停留段 + 旋转段）。"""
+    return v + HOLD if v < 0 else HOLD + v * T_SPIN
+
 
 proc = subprocess.Popen(
     ["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS),
@@ -98,12 +107,14 @@ for i in range(int(T_TITLE * FPS)):
         card = Image.blend(card, prod, ease((t - (T_TITLE - 0.4)) / 0.4))
     emit(card)
 
-# 旋转两圈 + 字幕
-for i in range(int(T_SPIN * FPS)):
+# 停留 + 旋转一圈 + 字幕
+for i in range(int((HOLD + T_SPIN) * FPS)):
     t = i / FPS
+    k = max(0, i - int(HOLD * FPS))
     im = BG.copy()
-    im.alpha_composite(spin[i % len(spin)])
+    im.alpha_composite(spin[k % len(spin)])
     for a, b, txt in CAPTIONS:
+        a, b = to_sec(a), to_sec(b)
         if a <= t <= b:
             alpha = min(ease((t - a) / 0.35), ease((b - t) / 0.35))
             im = caption(im, txt, alpha, ease((t - a) / 0.35))

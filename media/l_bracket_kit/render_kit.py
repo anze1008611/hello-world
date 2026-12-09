@@ -102,7 +102,8 @@ elif mode == "turntable":
     n = int(os.environ.get("FRAMES", 96))
     scene.cycles.samples = int(os.environ.get("SAMPLES", 24))
     scene.render.resolution_x, scene.render.resolution_y = 1280, 720
-    aim(42, 22, 0.95)
+    scene.render.resolution_percentage = int(os.environ.get("RES_PCT", 100))
+    aim(42, 22, 1.4)
     scene.frame_start, scene.frame_end = 1, n
     obj.rotation_euler = (0, 0, 0)
     obj.keyframe_insert("rotation_euler", index=2, frame=1)
