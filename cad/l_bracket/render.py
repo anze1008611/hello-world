@@ -69,9 +69,12 @@ world.node_tree.nodes["Background"].inputs["Color"].default_value = (0.8, 0.85, 
 world.node_tree.nodes["Background"].inputs["Strength"].default_value = 0.15
 
 # 相机：从前右上方看，能同时看到两组沉头孔和加强筋
-bpy.ops.object.camera_add(location=(1.15, 1.05, 0.85))
+# 按模型对角线缩放相机距离，镜头对准半高处
+dims = [max(v[i] for v in bb) - min(v[i] for v in bb) for i in range(3)]
+k = 1.05 * (sum(d * d for d in dims) ** 0.5) / 0.877  # 0.877 = 40x60x50 mm 模型的对角线
+bpy.ops.object.camera_add(location=(1.15 * k, 1.05 * k, 0.85 * k))
 cam = bpy.context.object
-cam.rotation_euler = (Vector((0.02, 0.02, 0.2)) - cam.location).to_track_quat("-Z", "Y").to_euler()
+cam.rotation_euler = (Vector((0, 0, 0.45 * dims[2])) - cam.location).to_track_quat("-Z", "Y").to_euler()
 cam.data.lens = 50
 scene.camera = cam
 

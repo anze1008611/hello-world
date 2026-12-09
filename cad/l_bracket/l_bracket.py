@@ -9,21 +9,21 @@ from pathlib import Path
 import cadquery as cq
 
 PARAMS = dict(
-    width=40.0,          # 支架宽度 (X)
-    base_len=60.0,       # 底板长度 (Y)
-    wall_h=50.0,         # 立板高度 (Z)
-    t=5.0,               # 板厚
-    inner_fillet=4.0,    # 内角圆角
-    edge_fillet=1.0,     # 外边倒圆
-    hole_d=5.5,          # M5 通孔
-    csk_d=10.4,          # M5 沉头直径
+    width=30.0,          # 支架宽度 (X)
+    base_len=40.0,       # 底板长度 (Y)
+    wall_h=40.0,         # 立板高度 (Z)
+    t=4.0,               # 板厚
+    inner_fillet=3.0,    # 内角圆角
+    edge_fillet=0.8,     # 外边倒圆
+    hole_d=4.5,          # M4 通孔（中等配合）
+    csk_d=9.0,           # M4 沉头直径（适配 ISO 10642 / DIN 7991 沉头螺钉）
     csk_angle=90.0,      # 沉头角度
-    hole_dx=12.0,        # 孔距中心线的横向偏移（两孔间距 = 2*hole_dx）
-    base_hole_y=40.0,    # 底板孔位置（距立板外侧）
-    wall_hole_z=37.0,    # 立板孔高度（距底板底面）
+    hole_dx=8.0,         # 孔距中心线的横向偏移（两孔间距 = 2*hole_dx = 16）
+    base_hole_y=30.0,    # 底板孔位置（距立板外侧）
+    wall_hole_z=29.0,    # 立板孔高度（距底板底面）
     gusset=True,         # 中间加强筋
-    gusset_t=4.0,        # 加强筋厚度
-    gusset_size=25.0,    # 加强筋直角边长
+    gusset_t=3.0,        # 加强筋厚度
+    gusset_size=17.0,    # 加强筋直角边长
 )
 
 
