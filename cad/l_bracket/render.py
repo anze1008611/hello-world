@@ -8,7 +8,9 @@ import bpy
 from mathutils import Vector
 
 argv = sys.argv[sys.argv.index("--") + 1:]
-stl, out = argv[0], argv[1]
+import os
+
+stl, out = os.path.abspath(argv[0]), os.path.abspath(argv[1])
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
 scene = bpy.context.scene
@@ -21,7 +23,13 @@ except AttributeError:
 obj = bpy.context.selected_objects[0]
 obj.scale = (0.01, 0.01, 0.01)  # mm -> 场景单位（模型约 0.6）
 bpy.context.view_layer.update()
-bpy.ops.object.shade_auto_smooth() if hasattr(bpy.ops.object, "shade_auto_smooth") else None
+bpy.context.view_layer.objects.active = obj
+bpy.ops.object.shade_smooth()
+if hasattr(obj.data, "use_auto_smooth"):  # Blender < 4.1
+    obj.data.use_auto_smooth = True
+    obj.data.auto_smooth_angle = math.radians(30)
+else:  # Blender >= 4.1
+    bpy.ops.object.shade_smooth_by_angle(angle=math.radians(30))
 
 # 居中
 bb = [obj.matrix_world @ Vector(c) for c in obj.bound_box]
@@ -42,12 +50,12 @@ bpy.ops.mesh.primitive_plane_add(size=20)
 ground = bpy.context.object
 gm = bpy.data.materials.new("Ground")
 gm.use_nodes = True
-gm.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (0.95, 0.95, 0.95, 1)
+gm.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (0.55, 0.57, 0.6, 1)
 gm.node_tree.nodes["Principled BSDF"].inputs["Roughness"].default_value = 0.9
 ground.data.materials.append(gm)
 
 # 灯光
-for loc, energy, size in [((3, -3, 4), 600, 3), ((-4, -1, 2), 200, 4), ((0, 4, 3), 250, 3)]:
+for loc, energy, size in [((2, -2, 3), 120, 2), ((-3, -1, 1.5), 40, 3), ((0.5, 3, 2), 60, 2)]:
     bpy.ops.object.light_add(type="AREA", location=loc)
     L = bpy.context.object
     L.data.energy, L.data.size = energy, size
@@ -57,21 +65,23 @@ for loc, energy, size in [((3, -3, 4), 600, 3), ((-4, -1, 2), 200, 4), ((0, 4, 3
 world = bpy.data.worlds.new("W")
 scene.world = world
 world.use_nodes = True
-world.node_tree.nodes["Background"].inputs["Color"].default_value = (1, 1, 1, 1)
-world.node_tree.nodes["Background"].inputs["Strength"].default_value = 0.6
+world.node_tree.nodes["Background"].inputs["Color"].default_value = (0.8, 0.85, 0.9, 1)
+world.node_tree.nodes["Background"].inputs["Strength"].default_value = 0.15
 
 # 相机：从前右上方看，能同时看到两组沉头孔和加强筋
-bpy.ops.object.camera_add(location=(1.35, 1.25, 1.0))
+bpy.ops.object.camera_add(location=(1.15, 1.05, 0.85))
 cam = bpy.context.object
-cam.rotation_euler = (Vector((0, 0, 0.2)) - cam.location).to_track_quat("-Z", "Y").to_euler()
+cam.rotation_euler = (Vector((0.02, 0.02, 0.2)) - cam.location).to_track_quat("-Z", "Y").to_euler()
 cam.data.lens = 50
 scene.camera = cam
 
 scene.render.engine = "CYCLES"
-scene.cycles.samples = 96
+scene.cycles.samples = int(os.environ.get("SAMPLES", 256))
+scene.cycles.use_denoising = False  # Ubuntu 的 Blender 没有编译 OpenImageDenoise
 scene.cycles.device = "CPU"
 scene.render.resolution_x, scene.render.resolution_y = 1600, 1200
-scene.view_settings.view_transform = "Standard"
+scene.render.resolution_percentage = int(os.environ.get("RES_PCT", 100))
+scene.view_settings.view_transform = "Filmic"
 scene.render.filepath = out
 bpy.ops.render.render(write_still=True)
 print("rendered", out)
