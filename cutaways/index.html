@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>广州剖面绘本</title>
+<meta name="claude:search" content="一本可交互的建筑剖面绘本：按真实比例（以米计）把广州塔剖开，墨线淡彩的手绘风格，塔里有很多小人在走动。拖动和缩放画面，点编号图钉看讲解，按按钮让电梯、摩天轮、跳楼机动起来，或点亮塔身灯光。类似剖面图绘本、cutaway 插画、建筑解剖图。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Long+Cang&family=Noto+Serif+SC:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f2e8d5,#171511);--card:light-dark(#f8f1e3,#211e18);--ink:light-dark(#2c231b,#eee3cd);--soft:light-dark(#6d5f4f,#b9ab93);
+--red:light-dark(#b8322a,#e2685a);--jade:light-dark(#3d7566,#86c0ad);--line:light-dark(#cdbb98,#4a4235);
+--sky1:light-dark(#c9dad6,#0c1622);--sky2:light-dark(#f4e9d2,#26313f);--water:light-dark(#8fb1a8,#2c4b56);--earth:light-dark(#dccaa6,#3a3127);
+--room:light-dark(#fbf4e6,#2f2a22);--room2:light-dark(#f1e3c6,#38322a);--city:light-dark(#cbd2c8,#222c38);--steel:light-dark(#3a3029,#dacdb4);--glass:light-dark(#d7ebe8,#36505a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Serif SC","Songti SC",serif;overflow-x:clip}
+.band{padding-block:clamp(22px,3.5vw,52px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1320px;margin:0 auto}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:28px;align-items:end;border-bottom:3px double var(--ink);padding-bottom:22px}
+.kick{font:22px "Long Cang",cursive;color:var(--jade);margin:0}
+h1{font:400 clamp(44px,7vw,84px)/1.05 "Ma Shan Zheng",cursive;margin:4px 0 12px;color:var(--ink)}
+.lede{max-width:34em;margin:0;font-size:17px}
+.facts{display:grid;grid-template-columns:1fr 1fr;gap:10px 22px;border:1.5px solid var(--ink);padding:14px 18px;margin:0;background:var(--card);box-shadow:3px 3px 0 var(--line)}
+.facts dt{font-size:13px;color:var(--soft)}.facts dd{margin:0;font:22px/1.2 "Long Cang",cursive}
+.head{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;margin-bottom:14px}
+.seal{width:54px;height:54px;border:2px solid var(--red);color:var(--red);border-radius:50%;display:grid;place-items:center;font:600 13px/1.1 "Noto Serif SC",serif;text-align:center}
+h2{font:700 clamp(30px,4vw,44px)/1.05 "Noto Serif SC",serif;margin:0}
+.head p{margin:0;color:var(--red);font:21px "Long Cang",cursive}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:18px}
+#stage{position:relative;height:clamp(480px,80vh,900px);border:1.5px solid var(--ink);background:var(--sky2);overflow:hidden;touch-action:none;cursor:grab;box-shadow:4px 4px 0 var(--line)}
+#stage:active{cursor:grabbing}
+#stage::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.35;mix-blend-mode:multiply;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 .55 0 0 0 0 .45 0 0 0 0 .3 0 0 0 .35 0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E")}
+#v{position:absolute;inset:0;width:100%;height:100%;display:block}
+#ov{position:absolute;inset:0;pointer-events:none}
+.pin{position:absolute;left:-16px;top:-16px;width:32px;height:32px;border-radius:50%;border:2px solid var(--red);background:var(--card);color:var(--red);font:700 14px "Noto Serif SC",serif;cursor:pointer;pointer-events:auto;padding:0;box-shadow:1px 2px 0 rgba(0,0,0,.25)}
+.pin::before{content:"";position:absolute;inset:-7px}
+.pin.on{background:var(--red);color:var(--card)}
+.pin:focus-visible,button:focus-visible{outline:3px solid var(--jade);outline-offset:2px}
+.rul{position:absolute;left:0;top:0;font:13px "Noto Serif SC",serif;color:var(--soft);padding-left:8px;white-space:nowrap}
+.rul::before{content:"";display:inline-block;width:14px;border-top:1.5px solid var(--soft);vertical-align:middle;margin-right:4px}
+.hud{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;gap:6px}
+.hud button{width:44px;height:44px;border:1.5px solid var(--ink);background:var(--card);color:var(--ink);font:600 20px "Noto Serif SC",serif;cursor:pointer}
+aside{display:flex;flex-direction:column;gap:14px}
+.box{border:1.5px dashed var(--soft);padding:14px 16px;background:var(--card)}
+.box h3{margin:0 0 8px;font:600 15px "Noto Serif SC",serif;color:var(--red)}
+.how{margin:0;padding:0;list-style:none;font:19px/1.35 "Long Cang",cursive}
+.how li{margin:6px 0;padding-left:18px;position:relative}.how li::before{content:"";position:absolute;left:2px;top:.55em;width:7px;height:7px;border:1.5px solid var(--ink);border-radius:50%}
+.how b{font-weight:400;border-bottom:1.5px solid var(--red)}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.acts button{min-height:44px;border:1.5px solid var(--ink);background:var(--bg);color:var(--ink);font:15px "Noto Serif SC",serif;cursor:pointer;padding:6px 8px}
+.acts button:hover{background:var(--room2)}
+.acts button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+#st{margin:10px 0 0;font-size:14px;color:var(--jade);min-height:1.5em}
+#card{border:1.5px solid var(--ink);background:var(--card);padding:16px 18px;box-shadow:3px 3px 0 var(--line)}
+#card .n{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--red);color:var(--card);font-weight:700;margin-right:8px}
+#card h4{display:inline;font:700 20px "Noto Serif SC",serif;margin:0;vertical-align:middle}
+#card .m{font:20px "Long Cang",cursive;color:var(--red);margin:6px 0 4px}
+#card p{margin:0;font-size:16px}
+ol.list{margin:0;padding:0;list-style:none;display:grid;gap:2px}
+ol.list button{width:100%;text-align:left;min-height:40px;border:0;background:none;color:var(--ink);font:15px "Noto Serif SC",serif;cursor:pointer;padding:6px 4px;display:flex;gap:10px;align-items:center;border-bottom:1px dotted var(--line)}
+ol.list button span{flex:none;width:24px;height:24px;border-radius:50%;border:1.5px solid var(--red);color:var(--red);display:grid;place-items:center;font-size:12px;font-weight:700}
+ol.list button.on{color:var(--red)}
+ol.list small{margin-left:auto;color:var(--soft);font-size:13px;white-space:nowrap}
+.next .wrap{border-top:3px double var(--ink);padding-top:22px}
+.next h2{font-size:28px;margin-bottom:6px}
+.next>.wrap>p{margin:0 0 16px;color:var(--soft)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:16px}
+.cards div{border:1.5px dashed var(--soft);padding:16px 18px;background:var(--card)}
+.cards b{font:700 20px "Noto Serif SC",serif;display:block}.cards i{font:19px "Long Cang",cursive;color:var(--red);font-style:normal}
+.cards p{margin:6px 0 0;font-size:15px}
+footer{font-size:13px;color:var(--soft);padding-top:0}
+/* svg */
+.sk{fill:url(#sky)}.cl{fill:var(--bg);opacity:.75}
+.city{fill:var(--city)}.cityl{fill:var(--soft);font:11px "Noto Serif SC",serif;text-anchor:middle}
+.earth{fill:var(--earth)}.hatch{fill:url(#ht)}.gl{stroke:var(--ink);stroke-width:1.5;fill:none;vector-effect:non-scaling-stroke}
+.water{fill:var(--water)}.wl{stroke:var(--bg);stroke-width:1;fill:none;vector-effect:non-scaling-stroke;opacity:.8}
+.tree{fill:var(--jade);opacity:.75}.house{fill:var(--room2);stroke:var(--ink);stroke-width:.8;vector-effect:non-scaling-stroke}
+.lb{fill:none;stroke:var(--steel);vector-effect:non-scaling-stroke;stroke-linecap:round}
+#lbc{stroke-width:1.6}#lbr{stroke-width:.9;opacity:.85}#lbb{stroke-width:.6;opacity:.55}
+#lf{fill:none;stroke:var(--steel);stroke-width:.7;opacity:.22;stroke-dasharray:3 4;vector-effect:non-scaling-stroke}
+.r1{fill:var(--room)}.r2{fill:var(--room2)}
+#slabs rect{fill:var(--steel)}
+.ci{fill:var(--earth);opacity:.55}.cw{fill:var(--steel);opacity:.85}.sh{fill:var(--glass);stroke:var(--steel);stroke-width:.6;vector-effect:non-scaling-stroke}
+.cfl{stroke:var(--steel);stroke-width:.5;opacity:.4;vector-effect:non-scaling-stroke}
+.rl{fill:var(--ink);font:1.55px "Long Cang",cursive}
+.st{fill:none;stroke:var(--red);stroke-width:1.4;vector-effect:non-scaling-stroke;stroke-linejoin:round}
+.car{fill:var(--red);stroke:var(--steel);stroke-width:.8;vector-effect:non-scaling-stroke}
+.car2{fill:var(--jade);stroke:var(--steel);stroke-width:.8;vector-effect:non-scaling-stroke}
+.tank{fill:var(--water);stroke:var(--steel);stroke-width:1;vector-effect:non-scaling-stroke}
+.cap{fill:var(--glass);stroke:var(--steel);stroke-width:1;vector-effect:non-scaling-stroke}.rider{fill:var(--ink)}.capb{stroke:var(--steel);stroke-width:.6;vector-effect:non-scaling-stroke}
+.mast{fill:var(--room);stroke:var(--steel);stroke-width:1.2;vector-effect:non-scaling-stroke}.mb{fill:none;stroke:var(--steel);stroke-width:.6;vector-effect:non-scaling-stroke}
+.deck{fill:var(--steel)}.beacon{fill:var(--red)}
+.fd{fill:var(--room2);stroke:var(--steel);stroke-width:.8;vector-effect:non-scaling-stroke}.pile{stroke:var(--steel);stroke-width:.8;vector-effect:non-scaling-stroke;stroke-dasharray:4 3}
+.boat{fill:var(--card);stroke:var(--ink);stroke-width:1;vector-effect:non-scaling-stroke}
+.big{fill:var(--bg);font:6px "Long Cang",cursive;text-anchor:middle;opacity:.9}
+#led{display:none}#led path{fill:none;stroke-width:2;vector-effect:non-scaling-stroke;stroke-linecap:round}
+svg.lit #led{display:inline}
+svg.lit .r1,svg.lit .r2{fill:light-dark(#fff3d0,#5a4a2a)}
+@media(max-width:980px){.grid{grid-template-columns:minmax(0,1fr)}.hero .wrap{grid-template-columns:minmax(0,1fr)}#stage{height:clamp(440px,72vh,760px)}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header class="band hero"><div class="wrap">
+ <div>
+  <p class="kick">一本会动的广州剖面图</p>
+  <h1>广州剖面绘本</h1>
+  <p class="lede">把广州的特殊建筑按真实比例剖开，里面的人照常忙碌。拖动、放大、点开编号，看它是怎么立起来、怎么动起来的。</p>
+ </div>
+ <dl class="facts">
+  <div><dt>场景</dt><dd>第一幅 · 广州塔</dd></div>
+  <div><dt>比例</dt><dd>真实，以米计</dd></div>
+  <div><dt>画法</dt><dd>墨线淡彩</dd></div>
+  <div><dt>小人</dt><dd>几百个，都在忙</dd></div>
+ </dl>
+</div></header>
+
+<section class="band"><div class="wrap">
+ <div class="head"><div class="seal">第一<br>幅</div><h2>广州塔</h2><p>2010 年开放 · 海珠区珠江南岸 · 总高 600 米</p></div>
+ <div class="grid">
+  <div id="stage" aria-label="广州塔剖面图，可拖动和缩放">
+   <svg id="v" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="按真实比例绘制的广州塔剖面">
+    <defs>
+     <linearGradient id="sky" x1="0" y1="-1600" x2="0" y2="0" gradientUnits="userSpaceOnUse"><stop offset="0" style="stop-color:var(--sky1)"/><stop offset="1" style="stop-color:var(--sky2)"/></linearGradient>
+     <pattern id="ht" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0V5" stroke="currentColor" stroke-width=".5" opacity=".25"/></pattern>
+     <filter id="wc" x="-20%" y="-50%" width="140%" height="200%"><feTurbulence type="fractalNoise" baseFrequency=".018" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="14"/></filter>
+     <g id="pp"><path d="M0 -1.28V-.66" stroke="currentColor" stroke-width=".38" stroke-linecap="round"/><path d="M0 -.62L-.2 0M0 -.62L.2 0M-.3 -1.02L0 -1.2L.3 -1.02" fill="none" stroke="var(--ink)" stroke-width=".13" stroke-linecap="round"/><circle cy="-1.5" r=".2" fill="var(--ink)"/></g>
+    </defs>
+    <rect class="sk" x="-3000" y="-1600" width="6000" height="1600"/>
+    <g id="clouds" filter="url(#wc)"></g>
+    <g id="city"></g>
+    <rect class="earth" x="-3000" y="0" width="6000" height="140"/>
+    <rect class="hatch" x="-3000" y="0" width="6000" height="140" style="color:var(--ink)"/>
+    <path class="water" d="M-440 0Q-428 10 -400 11L-150 11Q-122 10 -110 0Z"/>
+    <path class="wl" d="M-436 1.4H-114M-380 4H-300M-240 6H-160"/>
+    <text class="big" x="-275" y="8">珠江</text>
+    <g id="boat"><path class="boat" d="M-18 0L16 0L19 -3.5L-20 -3.5Z"/><rect class="boat" x="-10" y="-8" width="14" height="4.5"/><rect class="boat" x="-6" y="-11" width="6" height="3"/></g>
+    <g id="south"></g>
+    <path class="gl" d="M-3000 0H-440M-110 0H3000"/>
+    <g id="found"></g>
+    <path id="lbb" class="lb"/><path id="lbr" class="lb"/><path id="lbc" class="lb"/>
+    <g id="wash"></g>
+    <g id="core"></g>
+    <g id="tank"></g>
+    <g id="slabs"></g>
+    <g id="labels"></g>
+    <path id="stair" class="st"/>
+    <g id="ppl"></g>
+    <g id="carA"></g><g id="carB"></g>
+    <path id="lf"/>
+    <g id="led"><path id="ledb" opacity=".55"/><path id="ledf"/></g>
+    <g id="mastg">
+     <path class="mast" d="M-7 -454L-.8 -600H.8L7 -454Z"/>
+     <path class="mb" id="mbr"/>
+     <rect class="deck" x="-12" y="-488.4" width="24" height=".8"/>
+     <path class="mb" d="M-12 -489.6H12M-12 -488V-489.6M-6 -488V-489.6M6 -488V-489.6M12 -488V-489.6"/>
+     <circle class="beacon" cy="-600.6" r=".9"/>
+    </g>
+    <g id="drop" transform="translate(0 -455)"><rect class="car2" x="-9.6" y="-3" width="19.2" height="3" rx=".6"/><circle class="rider" cx="-8.4" cy="-3.4" r=".3"/><circle class="rider" cx="-6.8" cy="-3.4" r=".3"/><circle class="rider" cx="6.8" cy="-3.4" r=".3"/><circle class="rider" cx="8.4" cy="-3.4" r=".3"/></g>
+    <g id="tram"></g>
+   </svg>
+   <div id="ov"></div>
+   <div class="hud"><button id="zi" aria-label="放大">+</button><button id="zo" aria-label="缩小">−</button><button id="zh" aria-label="回到全景" style="font-size:14px">全景</button></div>
+  </div>
+  <aside>
+   <div class="box"><h3>怎么看这一幅</h3><ul class="how">
+    <li><b>拖动</b>平移，<b>滚轮或双指</b>缩放：每一层都住着人。</li>
+    <li><b>编号图钉</b>讲你看到的东西，附真实数字。</li>
+    <li>塔顶那几层的图钉，<b>放大</b>后才出现。</li>
+    <li><b>动作</b>按钮让电梯、摩天轮和跳楼机动起来。</li>
+   </ul></div>
+   <div class="box"><h3>动作</h3>
+    <div class="acts">
+     <button data-a="lift">乘电梯</button><button data-a="tram">转摩天轮</button>
+     <button data-a="drop">极速云霄</button><button data-a="lights" id="bl" aria-pressed="false">点亮塔身</button>
+     <button data-a="spin">转动塔身</button><button data-a="home">回到全景</button>
+    </div>
+    <p id="st" aria-live="polite"></p>
+   </div>
+   <div id="card" aria-live="polite"></div>
+   <div class="box"><h3>图钉</h3><ol class="list" id="list"></ol></div>
+  </aside>
+ </div>
+</div></section>
+
+<section class="band next"><div class="wrap">
+ <h2>下一幅，还在画</h2>
+ <p>这本绘本会一幅一幅加下去，下面这几座排在后面。</p>
+ <div class="cards">
+  <div><b>陈家祠</b><i>清代岭南祠堂</i><p>三进五路，剖开看梁架、天井怎么通风，屋脊上的灰塑和陶塑。</p></div>
+  <div><b>中山纪念堂</b><i>1931 年建成</i><p>八角形大厅里不立一根柱子，看钢桁架怎么把屋顶托起来。</p></div>
+  <div><b>骑楼与海珠桥</b><i>老城的活机器</i><p>骑楼前铺后居，旁边的老桥当年还能开合让船通过。</p></div>
+ </div>
+</div></section>
+
+<footer class="band"><div class="wrap">数字取自广州塔的公开资料，标"约"的是近似值。楼层用途、室内布置、地基和小人都是示意，不是施工图。周边的城市剪影只用来对比高度：广州国际金融中心约 440 米，周大福金融中心约 530 米，它们和广州塔用的是同一个比例尺，但在图上的位置是示意。</div></footer>
+
+<script>
+{
+const g=id=>document.getElementById(id);
+const svg=g('v'),ov=g('ov'),stage=g('stage');
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const HT=454,N=24,A0=40,B0=30,A1=27,B1=20.5,TW=135*Math.PI/180;
+let phi=.5;
+const r2=n=>Math.round(n*100)/100;
+let sd=11;const rnd=()=>(sd=sd*16807%2147483647)/2147483647;
+const proj=(x,z)=>{const c=Math.cos(phi),s=Math.sin(phi);return{x:x*c+z*s,d:-x*s+z*c}};
+const colPt=(i,h)=>{const t=Math.max(0,Math.min(h,HT))/HT,a=2*Math.PI*i/N,bx=A0*Math.cos(a),bz=B0*Math.sin(a),tx=A1*Math.cos(a+TW),tz=B1*Math.sin(a+TW);return proj(bx+(tx-bx)*t,bz+(tz-bz)*t)};
+const span=h=>{let l=1e9,r=-1e9;for(let i=0;i<N;i++){const x=colPt(i,h).x;if(x<l)l=x;if(x>r)r=x}return[l,r]};
+const coreW=()=>Math.hypot(8.5*Math.cos(phi),7*Math.sin(phi));
+
+const rooms=[
+[-9,0,'地下层 · 设备与停车（示意）',8],[0,8,'入口大厅 · 安检',28],[8,16,'展厅（示意）',14],[16,24,'商店与餐饮（示意）',12],[24,32,'设备与办公（示意）',5],
+[112,120,'展览层（示意）',10],[120,128,'影院层（示意）',16],[128,136,'游乐层（示意）',14],[136,144,'设备层（示意）',3],
+[404,411,'设备层（示意）',3],[411,418,'西餐厅（示意）',10],[418,426,'旋转餐厅 · 约 418 米',14],[426,433,'自助餐厅（示意）',12],
+[433,441,'室内观景层 · 约 433 米',24],[441,448,'阻尼水箱层（示意）',2],[448,454,'摩天轮站台',8]];
+const TANK=14;
+const cols=['#b8322a','#3d7566','#c58b2b','#2f5d8a','#7a4e8c','#8a5a3c'];
+const pc=()=>cols[(rnd()*6)|0];
+const people=[];
+rooms.forEach((r,ix)=>{for(let k=0;k<r[3];k++)people.push({k:'r',ix,u:rnd(),w:rnd()<.35,sp:.012+rnd()*.03,dir:rnd()<.5?1:-1,c:pc()})});
+for(let k=0;k<10;k++)people.push({k:'d',u:rnd(),w:rnd()<.4,sp:.02+rnd()*.03,dir:rnd()<.5?1:-1,c:pc()});
+for(let k=0;k<9;k++)people.push({k:'s',u:k/9+rnd()*.05,w:true,sp:.006,dir:1,c:pc()});
+
+let rx=[],stp=[],stLen=1,refs=[];
+const ext=(a,b)=>{const A=span(a),B=span(b);return[Math.max(A[0],B[0])+.6,Math.min(A[1],B[1])-.6]};
+function stairBuild(){stp=[];let h=172,s=0;while(h<=328){const r=span(h)[1];stp.push([r-(s?2.5:9.5),h,0]);s^=1;h+=6}
+ let L=0;for(let i=1;i<stp.length;i++){L+=Math.hypot(stp[i][0]-stp[i-1][0],stp[i][1]-stp[i-1][1]);stp[i][2]=L}stLen=L||1}
+function stairAt(u){const d=u*stLen;for(let i=1;i<stp.length;i++)if(stp[i][2]>=d){const a=stp[i-1],b=stp[i],f=(d-a[2])/((b[2]-a[2])||1);return[a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f]}const e=stp[stp.length-1];return[e[0],e[1]]}
+function pPos(p){if(p.k=='r'){const e=rx[p.ix];return[e[0]+1+p.u*(e[1]-e[0]-2),rooms[p.ix][0]]}if(p.k=='d')return[-10.5+p.u*21,488];return stairAt(p.u)}
+
+function draw(){
+ const P={c:'',r:'',b:'',f:'',lb:'',lf:''};
+ const seg=(a,b,ha,hb,t)=>{const s=`M${r2(a.x)} ${r2(-ha)}L${r2(b.x)} ${r2(-hb)}`;if(a.d+b.d>0){P.f+=s;if(t=='r')P.lf+=s}else{P[t]+=s;if(t=='r')P.lb+=s}};
+ const K=46;let prev=null;
+ for(let k=0;k<=K;k++){const h=HT*k/K,ph=HT*(k-1)/K,pts=[];for(let i=0;i<N;i++)pts.push(colPt(i,h));
+  for(let i=0;i<N;i++){seg(pts[i],pts[(i+1)%N],h,h,'r');if(prev){seg(prev[i],pts[i],ph,h,'c');if(k%2)seg(prev[i],pts[(i+1)%N],ph,h,'b')}}
+  prev=pts}
+ [['lbc','c'],['lbr','r'],['lbb','b'],['lf','f'],['ledb','lb'],['ledf','lf']].forEach(([id,k])=>g(id).setAttribute('d',P[k]));
+ rx=rooms.map(r=>ext(r[0],r[1]));
+ const cw=coreW();let w='',sl='',lb='';
+ rooms.forEach((r,i)=>{const[l,R]=rx[i];w+=`<rect x="${r2(l)}" y="${-r[1]}" width="${r2(R-l)}" height="${r[1]-r[0]}" class="${i%2?'r2':'r1'}"/>`;
+  for(const h of[r[0],r[1]])sl+=`<rect x="${r2(l-.5)}" y="${r2(-h-.35)}" width="${r2(R-l+1)}" height=".7"/>`;
+  lb+=`<text class="rl" x="${r2(l+1)}" y="${r2(-r[1]+2.5)}">${r[2]}</text>`});
+ g('wash').innerHTML=w;g('slabs').innerHTML=sl;g('labels').innerHTML=lb+`<text class="rl" x="${r2(span(250)[1]-1)}" y="-334" text-anchor="end">蜘蛛侠栈道</text>`;
+ let cf='';for(let h=36;h<404;h+=12)if(h<112||h>144)cf+=`M${r2(-cw+4.6)} ${-h}H${r2(cw-4.6)}`;
+ g('core').innerHTML=`<rect class="ci" x="${r2(-cw)}" y="-454" width="${r2(2*cw)}" height="463"/><path class="cfl" d="${cf}"/><rect class="cw" x="${r2(-cw)}" y="-454" width="1" height="463"/><rect class="cw" x="${r2(cw-1)}" y="-454" width="1" height="463"/><rect class="sh" x="${r2(-cw+1.2)}" y="-433" width="3" height="442"/><rect class="sh" x="${r2(cw-4.2)}" y="-450" width="3" height="459"/>`;
+ const t=rooms[TANK];g('tank').innerHTML=`<rect class="tank" x="${r2(cw+1)}" y="${-t[0]-5.5}" width="8" height="5.5" rx=".8"/><rect class="tank" x="${r2(-cw-9)}" y="${-t[0]-5.5}" width="8" height="5.5" rx=".8"/>`;
+ g('carA').innerHTML=`<rect class="car" x="${r2(-cw+1.3)}" y="-3" width="2.8" height="3"/><use href="#pp" x="${r2(-cw+2.7)}" y="-.2" style="color:#2f5d8a"/>`;
+ g('carB').innerHTML=`<rect class="car" x="${r2(cw-4.1)}" y="-3" width="2.8" height="3"/><use href="#pp" x="${r2(cw-2.7)}" y="-.2" style="color:#c58b2b"/>`;
+ const[f0,f1]=span(0);let pl='';for(let x=f0;x<=f1;x+=5)pl+=`M${r2(x)} 14V46`;
+ g('found').innerHTML=`<rect class="fd" x="${r2(f0-4)}" y="9" width="${r2(f1-f0+8)}" height="5"/><path class="pile" d="${pl}"/>`;
+ stairBuild();g('stair').setAttribute('d','M'+stp.map(p=>r2(p[0])+' '+r2(-p[1])).join('L'));
+ g('ppl').innerHTML=people.map(p=>{const[x,h]=pPos(p);return`<use href="#pp" x="${r2(x)}" y="${r2(-h)}" style="color:${p.c}"/>`}).join('');
+ refs=[...g('ppl').children];
+ placeOverlay();
+}
+function init(){
+ let c='';
+ for(let x=-1700;x<-760;){const w=24+rnd()*30,h=40+rnd()*190;c+=`<rect class="city" x="${r2(x)}" y="${r2(-h)}" width="${r2(w)}" height="${r2(h)}"/>`;x+=w+5+rnd()*12}
+ for(let x=-450;x<-130;){const w=20+rnd()*26,h=30+rnd()*150;if(x<-610||x>-470)c+=`<rect class="city" x="${r2(x)}" y="${r2(-h)}" width="${r2(w)}" height="${r2(h)}"/>`;x+=w+6+rnd()*14}
+ c+=`<path class="city" d="M-552 0L-542 -440Q-520 -447 -498 -440L-488 0Z"/><text class="cityl" x="-520" y="-452">广州国际金融中心 约 440 米</text>`;
+ c+=`<path class="city" d="M-730 0V-300H-726V-420H-722V-500L-706 -530H-674L-658 -500V-420H-654V-300H-650V0Z"/><text class="cityl" x="-690" y="-542">周大福金融中心 约 530 米</text>`;
+ g('city').innerHTML=c;
+ let s='';for(let x=110;x<1600;){const w=18+rnd()*30,h=12+rnd()*45;if(rnd()<.55)s+=`<rect class="house" x="${r2(x)}" y="${r2(-h)}" width="${r2(w)}" height="${r2(h)}"/>`;else{const r=3+rnd()*3;s+=`<circle class="tree" cx="${r2(x+r)}" cy="${r2(-r*1.3)}" r="${r2(r)}"/><rect class="tree" x="${r2(x+r-.4)}" y="${r2(-r*.6)}" width=".8" height="${r2(r*.6)}"/>`}x+=w+4+rnd()*8}
+ for(let x=-105;x>-108-2;x-=10){}
+ g('south').innerHTML=s;
+ g('clouds').innerHTML=[[-300,-520,90,14],[220,-380,70,11],[-850,-660,120,18],[640,-560,100,15],[60,-720,80,12],[-1300,-420,110,14]].map(a=>`<ellipse class="cl" cx="${a[0]}" cy="${a[1]}" rx="${a[2]}" ry="${a[3]}"/>`).join('');
+ let mb='';for(let h=454,s2=0;h<592;h+=8,s2^=1){const w1=7-(h-454)/146*6.2,w2=7-(h+8-454)/146*6.2;mb+=s2?`M${r2(-w1)} ${-h}L${r2(w2)} ${-h-8}`:`M${r2(w1)} ${-h}L${r2(-w2)} ${-h-8}`}
+ g('mbr').setAttribute('d',mb);
+}
+
+const pins=[
+{n:'塔基与入口',m:'0 米',p:()=>[span(4)[1]-8,5],z:0,t:'游客从塔底大厅进入，安检后去坐电梯。地面以下是设备层和基础（画法为示意）。广州塔在海珠区的珠江南岸，隔江正对花城广场。'},
+{n:'24 根斜柱',m:'0–454 米',p:()=>[span(70)[0]+2,70],z:0,t:'外框是 24 根钢管混凝土斜柱。它们从底部约 80×60 米的大椭圆出发，伸向顶部约 54×41 米的小椭圆，上下两个椭圆相对扭转。每根柱子都是直的，合起来却收出一道"细腰"。按"转动塔身"看它怎么扭。'},
+{n:'钢环与斜撑',m:'约 46 道钢环',p:()=>[span(300)[0]+1,300],z:0,t:'约 46 道水平钢环，再加上斜撑，把斜柱箍成一张网。这张网负责扛住台风，夜里也是挂灯的骨架。'},
+{n:'混凝土核心筒',m:'约 14×17 米',p:()=>[0,360],z:0,t:'中间是一根椭圆形的混凝土核心筒，约 14×17 米，一直升到 454 米。电梯、楼梯、水管和电缆都走在里面。外框和核心筒一起受力。'},
+{n:'高速电梯',m:'地面 → 433 米',p:()=>[-coreW()+2.7,180],z:0,t:'高速电梯一分多钟就能把人从地面送到 433 米的观景层。按"乘电梯"跟着它跑一趟（画面是快进的）。'},
+{n:'蜘蛛侠栈道',m:'约 170–330 米（示意位置）',p:()=>[span(240)[1]-4,240],z:0,t:'塔身中段有一段贴着外框盘旋的露天楼梯，游客可以一级级往上爬，脚下就是珠江。红线就是它，上面有人在爬。'},
+{n:'中段展览与游乐',m:'约 112–144 米（示意）',p:()=>[span(128)[1]-4,128],z:0,t:'塔身下部有几层展览、影院和游乐空间。这里画的层数和用途是示意。'},
+{n:'旋转餐厅',m:'约 418 米',p:()=>[span(421)[0]+5,421],z:2,t:'整层地板缓慢转动，吃一顿饭的工夫，就能把广州绕着看一圈。'},
+{n:'室内观景层',m:'约 433 米',p:()=>[span(437)[1]-5,437],z:2,t:'玻璃围起来的观景大厅，也是高速电梯的终点。天气好时能看到珠江穿过整座城。'},
+{n:'阻尼水箱',m:'塔顶附近（位置示意）',p:()=>[coreW()+5,446],z:2,t:'塔顶附近放着两个大水箱，平时储存消防用水。台风时，它们和可控的质量块一起抵消塔身的晃动，让上面的人不晕。'},
+{n:'摩天轮',m:'约 450 米',p:()=>[span(452)[1]+3,452],z:0,t:'16 个透明球舱沿主塔顶部边缘水平绕行，转一圈要二三十分钟。它被认为是世界上最高的摩天轮。按"转摩天轮"让它快转一圈。'},
+{n:'极速云霄',m:'约 455–485 米',p:()=>[-11,470],z:1.6,t:'一圈座椅绕着天线桅杆升到高处，然后突然落下。按"极速云霄"试一次。'},
+{n:'露天观景台',m:'约 488 米',p:()=>[14,491],z:0,t:'天线根部的露天平台，四面没有玻璃，风直接吹过来。'},
+{n:'天线桅杆',m:'454–600 米',p:()=>[0,560],z:0,t:'约 146 米高的钢桅杆，把主塔的 454 米一路推到总高 600 米。顶上的红灯是航空障碍灯。'},
+{n:'珠江与对岸',m:'同一比例尺',p:()=>[-275,16],z:0,t:'左边是珠江，对岸是珠江新城。广州国际金融中心约 440 米、周大福金融中心约 530 米，在这张图里和广州塔用同一个比例尺（位置是示意）。'}];
+
+let W=0,Hh=0,minS=.3,home={x:0,y:0,s:1};const maxS=60;
+const v={x:0,y:0,s:1};
+ov.innerHTML=[0,100,200,300,400,454,500,600].map(h=>`<div class="rul" data-h="${h}">${h} 米</div>`).join('')+pins.map((p,i)=>`<button class="pin" data-i="${i}" aria-label="${i+1} ${p.n}">${i+1}</button>`).join('');
+const pinEls=[...ov.querySelectorAll('.pin')],rulEls=[...ov.querySelectorAll('.rul')];
+g('list').innerHTML=pins.map((p,i)=>`<li><button data-i="${i}"><span>${i+1}</span>${p.n}<small>${p.m}</small></button></li>`).join('');
+const listEls=[...g('list').querySelectorAll('button')];
+
+function placeOverlay(){if(!W)return;const x0=v.x-W/2/v.s,y0=v.y-Hh/2/v.s;
+ pins.forEach((p,i)=>{const[x,h]=p.p(),sx=(x-x0)*v.s,sy=(-h-y0)*v.s,el=pinEls[i],vis=v.s>=p.z&&sx>-20&&sx<W+20&&sy>-20&&sy<Hh+20;el.style.display=vis?'':'none';if(vis)el.style.transform=`translate(${r2(sx)}px,${r2(sy)}px)`});
+ rulEls.forEach(el=>{const sy=(-el.dataset.h-y0)*v.s;const vis=sy>8&&sy<Hh-8;el.style.display=vis?'':'none';if(vis)el.style.transform=`translateY(${r2(sy-10)}px)`})}
+function apply(){if(!W)return;svg.setAttribute('viewBox',`${r2(v.x-W/2/v.s)} ${r2(v.y-Hh/2/v.s)} ${r2(W/v.s)} ${r2(Hh/v.s)}`);placeOverlay()}
+function fit(){const r=stage.getBoundingClientRect();W=r.width;Hh=r.height;const s=Hh/700;home={x:-.18*(W/s),y:-290,s};minS=s*.5}
+const clamp=(a,l,h)=>Math.max(l,Math.min(h,a));
+function zoomAt(f,px,py){const ns=clamp(v.s*f,minS,maxS),wx=v.x+(px-W/2)/v.s,wy=v.y+(py-Hh/2)/v.s;v.s=ns;v.x=wx-(px-W/2)/ns;v.y=wy-(py-Hh/2)/ns;apply()}
+
+let cam=null,follow=false;
+const flyTo=(x,y,s)=>{cam={x,y,s:clamp(s,minS,maxS)};follow=false};
+const st=t=>g('st').textContent=t;
+let sel=-1;
+function select(i){sel=i;pinEls.forEach((e,k)=>e.classList.toggle('on',k==i));listEls.forEach((e,k)=>e.classList.toggle('on',k==i));
+ const p=pins[i];g('card').innerHTML=`<span class="n">${i+1}</span><h4></h4><div class="m"></div><p></p>`;
+ g('card').querySelector('h4').textContent=p.n;g('card').querySelector('.m').textContent=p.m;g('card').querySelector('p').textContent=p.t;
+ const[x,h]=p.p();flyTo(x,-h,Math.max(v.s,p.z?Math.max(p.z+1,4):3))}
+ov.addEventListener('click',e=>{const b=e.target.closest('.pin');if(b)select(+b.dataset.i)});
+g('list').addEventListener('click',e=>{const b=e.target.closest('button');if(b)select(+b.dataset.i)});
+
+const pts=new Map();
+const loc=e=>{const r=stage.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
+stage.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;stage.setPointerCapture(e.pointerId);pts.set(e.pointerId,loc(e));cam=null;follow=false});
+stage.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;const p=loc(e),o=pts.get(e.pointerId);
+ if(pts.size==1){v.x-=(p[0]-o[0])/v.s;v.y-=(p[1]-o[1])/v.s;apply()}
+ else{const oth=[...pts.entries()].find(([k])=>k!=e.pointerId)[1],d0=Math.hypot(o[0]-oth[0],o[1]-oth[1]),d1=Math.hypot(p[0]-oth[0],p[1]-oth[1]);if(d0>0)zoomAt(d1/d0,(p[0]+oth[0])/2,(p[1]+oth[1])/2)}
+ pts.set(e.pointerId,p)});
+const up=e=>pts.delete(e.pointerId);stage.addEventListener('pointerup',up);stage.addEventListener('pointercancel',up);
+stage.addEventListener('wheel',e=>{e.preventDefault();cam=null;follow=false;const p=loc(e);zoomAt(Math.exp(-e.deltaY*.0015),p[0],p[1])},{passive:false});
+g('zi').onclick=()=>flyTo(v.x,v.y,v.s*1.8);g('zo').onclick=()=>flyTo(v.x,v.y,v.s/1.8);g('zh').onclick=()=>flyTo(home.x,home.y,home.s);
+
+let om=0,boost=0,last=performance.now(),tsec=0,spin=null,drop=null,lit=false,boatX=-380,boatD=1,dropY=455;
+const A={y:0,t:0,mv:false},B={y:0,t:433,wait:2};
+const root=document.documentElement;
+if(root.dataset.theme=='dark'||(!root.dataset.theme&&matchMedia('(prefers-color-scheme: dark)').matches))lit=true;
+const setLit=()=>{svg.classList.toggle('lit',lit);g('bl').setAttribute('aria-pressed',lit);g('bl').textContent=lit?'关掉灯光':'点亮塔身'};
+const ease=f=>f<.5?2*f*f:1-((-2*f+2)**2)/2;
+const acts={
+ lift(){A.t=A.y<200?433:0;A.mv=true;if(reduce){A.y=A.t;flyTo(-coreW()+2.7,-A.y-1.5,Math.max(v.s,5));st(`电梯 A 已到 ${A.t} 米`);return}follow=true;cam={x:-coreW()+2.7,y:-A.y-1.5,s:Math.max(v.s,5)};st('电梯 A 出发了')},
+ tram(){if(reduce){om+=Math.PI/2;drawTram();st('摩天轮转过了四分之一圈');return}boost=12;flyTo(0,-452,Math.max(v.s,3.5));st('摩天轮快转一圈（快进播放）')},
+ drop(){flyTo(0,-472,Math.max(v.s,5));if(reduce){st('已关闭动效：极速云霄不播放');return}if(!drop){drop={t:0};st('座椅正在升高……')}},
+ lights(){lit=!lit;setLit();st(lit?'塔身亮灯了':'灯关了')},
+ spin(){if(reduce){phi+=Math.PI/3;draw();drawTram();st('塔身转过了 60°');return}if(!spin)spin={t:0,from:phi};st('塔身转一整圈，注意细腰怎么变')},
+ home(){flyTo(home.x,home.y,home.s);st('')}};
+document.querySelectorAll('[data-a]').forEach(b=>b.addEventListener('click',()=>acts[b.dataset.a]()));
+
+function drawTram(){const a=[];for(let k=0;k<16;k++){const t=om+k*Math.PI/8;a.push(proj((A1+3)*Math.cos(t),(B1+3)*Math.sin(t)))}a.sort((p,q)=>p.d-q.d);
+ g('tram').innerHTML=a.map(p=>`<g opacity="${p.d<0?.45:1}" transform="translate(${r2(p.x)} -452)"><circle r="2" class="cap"/><circle cy=".3" r=".35" class="rider"/><path d="M-2 .9H2" class="capb"/></g>`).join('')}
+
+function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;tsec+=dt;const m=reduce?0:1;
+ if(spin){spin.t+=dt;const f=Math.min(1,spin.t/6);phi=spin.from+ease(f)*Math.PI*2;draw();if(f>=1){spin=null;st('转完一圈')}}
+ if(m)refs.forEach((el,i)=>{const p=people[i];if(!p.w)return;p.u+=p.sp*p.dir*dt;if(p.k=='s'){if(p.u>1)p.u-=1}else if(p.u>1||p.u<0){p.dir*=-1;p.u=clamp(p.u,0,1)}const[x,h]=pPos(p);el.setAttribute('x',r2(x));el.setAttribute('y',r2(-h))});
+ om+=(boost>0?Math.PI*2/12:Math.PI*2/240)*dt*m;if(boost>0){boost-=dt;if(boost<=0)st('摩天轮回到平常的速度')}drawTram();
+ const sp=60*dt*m,mv=c=>{const d=c.t-c.y;c.y+=Math.sign(d)*Math.min(Math.abs(d),sp)};
+ if(A.y!=A.t){mv(A);st(`电梯 A 正在${A.t>A.y?'上行':'下行'} · ${Math.round(A.y)} 米（快进播放）`)}else if(A.mv){A.mv=false;follow=false;st(A.y?'到了 433 米观景层。再按一次就下去':'回到地面了')}
+ if(B.wait>0)B.wait-=dt*m;else{mv(B);if(B.y==B.t){B.wait=4;B.t=B.t?0:433}}
+ g('carA').setAttribute('transform',`translate(0 ${r2(-A.y)})`);g('carB').setAttribute('transform',`translate(0 ${r2(-B.y)})`);
+ if(drop){drop.t+=dt;const t=drop.t;if(t<3)dropY=455+30*ease(t/3);else if(t<4){dropY=485;if(t-dt<3)st('到顶了……')}else if(t<5){const f=t-4;dropY=485-30*f*f;if(t-dt<4)st('落！')}else if(t<5.6)dropY=455+1.5*Math.sin((t-5)/.6*Math.PI);else{dropY=455;drop=null;st('极速云霄回到起点')}g('drop').setAttribute('transform',`translate(0 ${r2(-dropY)})`)}
+ boatX+=5*boatD*dt*m;if(boatX>-150||boatX<-400){boatD*=-1;boatX=clamp(boatX,-400,-150)}g('boat').setAttribute('transform',`translate(${r2(boatX)} 1.2) scale(${boatD} 1)`);
+ if(lit)g('led').style.stroke=`hsl(${Math.round(tsec*30*m)%360} 85% 62%)`;
+ if(follow)cam={x:-coreW()+2.7,y:-A.y-1.5,s:cam?cam.s:5};
+ if(cam){const k=reduce?1:1-Math.exp(-dt*5);v.x+=(cam.x-v.x)*k;v.y+=(cam.y-v.y)*k;v.s*=(cam.s/v.s)**k;apply();if(!follow&&Math.abs(cam.x-v.x)*v.s<.5&&Math.abs(cam.y-v.y)*v.s<.5&&Math.abs(cam.s/v.s-1)<.002)cam=null}
+ requestAnimationFrame(frame)}
+
+init();fit();Object.assign(v,home);draw();drawTram();setLit();apply();select(0);cam=null;Object.assign(v,home);apply();
+const ro=new ResizeObserver(()=>{const ow=W;fit();if(!ow)Object.assign(v,home);apply()});ro.observe(stage);
+requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>
